@@ -1,0 +1,57 @@
+import { useState } from "react";
+import { ArrowRight } from "lucide-react";
+import { waLink, type Item } from "@/lib/site";
+import { WhatsAppIcon } from "./Layout";
+
+export function ServiceCard({ item, cta = "Book This Service" }: { item: Item; cta?: string }) {
+  return (
+    <article className="group flex flex-col overflow-hidden rounded-xl bg-card shadow-sm ring-1 ring-border/60">
+      <div className="aspect-[4/5] overflow-hidden">
+        <img src={item.image} alt={`${item.name} — example style`} loading="lazy" width={800} height={1008}
+          className="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-105" />
+      </div>
+      <div className="flex flex-1 flex-col p-5">
+        <h3 className="text-xl">{item.name}</h3>
+        <p className="mt-1.5 flex-1 text-sm text-muted-foreground">{item.description}</p>
+        <p className="mt-3 text-xs font-medium uppercase tracking-wider text-gold">{item.price ?? "Contact us for pricing"}</p>
+        <a href={waLink({ service: item.name })} target="_blank" rel="noopener noreferrer" className="btn-outline-rose mt-4 !py-2 text-sm">
+          <WhatsAppIcon className="h-4 w-4" /> {cta}
+        </a>
+      </div>
+    </article>
+  );
+}
+
+export function FilteredGrid({ items, cta }: { items: Item[]; cta?: string }) {
+  const cats = ["All", ...Array.from(new Set(items.map((i) => i.category)))];
+  const [cat, setCat] = useState("All");
+  const shown = cat === "All" ? items : items.filter((i) => i.category === cat);
+  return (
+    <div>
+      {cats.length > 2 && (
+        <div className="mb-8 flex flex-wrap gap-2" role="group" aria-label="Filter by category">
+          {cats.map((c) => (
+            <button key={c} onClick={() => setCat(c)} aria-pressed={cat === c}
+              className={`rounded-full border px-4 py-1.5 text-sm transition-colors ${cat === c ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card hover:border-primary hover:text-primary"}`}>
+              {c}
+            </button>
+          ))}
+        </div>
+      )}
+      <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        {shown.map((i) => <ServiceCard key={i.name} item={i} cta={cta} />)}
+      </div>
+    </div>
+  );
+}
+
+export function MiniCard({ item, href }: { item: Item; href?: string }) {
+  return (
+    <a href={href ?? waLink({ service: item.name })} target="_blank" rel="noopener noreferrer" className="group overflow-hidden rounded-xl bg-blush">
+      <img src={item.image} alt={item.name} loading="lazy" width={800} height={1008} className="aspect-[4/3] w-full object-cover object-top transition-transform duration-500 group-hover:scale-105" />
+      <span className="flex items-center justify-between px-4 py-3 font-serif text-lg">
+        {item.name} <ArrowRight className="h-4 w-4 text-primary" />
+      </span>
+    </a>
+  );
+}
