@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, CalendarHeart, MapPin, Phone, Heart, Sparkles, MessageCircle, Smile } from "lucide-react";
-import { BUSINESS, images, waLink, hairServices, kidsStyles, nailServices, gallery } from "@/lib/site";
+import { BUSINESS, images, waLink, hairServices, kidsStyles, nailServices, gallery, type Item } from "@/lib/site";
 import { seo } from "@/lib/seo";
 import { MiniCard } from "@/components/site/ServiceGrid";
 import { WhatsAppIcon, BookingNote } from "@/components/site/Layout";
@@ -14,7 +14,7 @@ export const Route = createFileRoute("/")({
   component: Home,
 });
 
-const signature = [...hairServices.slice(0, 5), { ...nailServices[6], name: "Nails" }];
+const signature: Item[] = [...hairServices.slice(0, 5), { ...nailServices[6]!, name: "Nails" }];
 const whyUs = [
   { icon: MessageCircle, title: "Great communication", text: "We listen first, so your style turns out the way you pictured it." },
   { icon: Heart, title: "Affordable prices", text: "Beautiful hair that respects your budget. Ask us for a quote." },
