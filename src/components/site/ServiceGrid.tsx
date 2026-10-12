@@ -3,7 +3,7 @@ import { ArrowRight } from "lucide-react";
 import { waLink, type Item } from "@/lib/site";
 import { WhatsAppIcon } from "./Layout";
 
-export function ServiceCard({ item, cta = "Book This Service" }: { item: Item; cta?: string }) {
+export function ServiceCard({ item, cta = "Book This Service" }: { item: Item; cta?: string | undefined }) {
   return (
     <article className="group flex flex-col overflow-hidden rounded-xl bg-card shadow-sm ring-1 ring-border/60">
       <div className="aspect-[4/5] overflow-hidden">

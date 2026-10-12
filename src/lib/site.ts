@@ -27,7 +27,7 @@ export const BUSINESS = {
 };
 
 /** Build an official WhatsApp click-to-chat URL with a prefilled booking message. */
-export function waLink(opts: { service?: string; date?: string; time?: string; name?: string; note?: string } = {}) {
+export function waLink(opts: { service?: string | undefined; date?: string | undefined; time?: string | undefined; name?: string | undefined; note?: string | undefined } = {}) {
   const lines = ["Hello Alma Bella Hair Studio! 👋💕", ""];
   if (opts.service) {
     lines.push(`I'd like to book ${opts.service}.`);
