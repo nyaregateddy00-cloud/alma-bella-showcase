@@ -1,7 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState, type FormEvent } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { lovable } from "@/integrations/lovable/index";
 
 export const Route = createFileRoute("/auth")({
   head: () => ({ meta: [{ title: "Studio sign in — Alma Bella" }, { name: "robots", content: "noindex" }] }),
@@ -65,9 +64,15 @@ function AuthPage() {
   }
 
   async function google(automatic = false) {
-    const r = await lovable.auth.signInWithOAuth("google", { redirect_uri: window.location.origin + "/auth" });
-    if (r.error) {
-      setMsg(automatic ? "Automatic Google sign-in could not start. Use the Google button below to retry." : r.error.message);
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: "google",
+      options: {
+        redirectTo: window.location.origin + "/auth",
+        queryParams: { login_hint: "nyaregat@gmail.com" },
+      },
+    });
+    if (error) {
+      setMsg(automatic ? "Automatic Google sign-in could not start. Use the Google button below to retry." : error.message);
     }
   }
 
