@@ -93,11 +93,11 @@ export async function shareWhatsAppInquiry(item: Pick<Item, "name" | "image" | "
     note,
   };
 
-  const probe = new File(["image"], "reference.jpg", { type: "image/jpeg" });
   const supportsFileShare = typeof navigator !== "undefined"
+    && typeof File !== "undefined"
     && typeof navigator.share === "function"
     && typeof navigator.canShare === "function"
-    && navigator.canShare({ files: [probe] });
+    && navigator.canShare({ files: [new File(["image"], "reference.jpg", { type: "image/jpeg" })] });
 
   if (!supportsFileShare) {
     window.open(waLink(opts), "_blank", "noopener,noreferrer");
