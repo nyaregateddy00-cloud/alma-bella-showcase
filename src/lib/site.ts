@@ -19,8 +19,8 @@ export const BUSINESS = {
   phoneDisplay: "0796 948 495",
   phoneTel: "+254796948495",
   whatsapp: "254796948495",
-  tiktok: "alma Bella hair studio",
-  tiktokUrl: "https://www.tiktok.com/search?q=alma%20bella%20hair%20studio",
+  tiktok: "@almabellahairstudio",
+  tiktokUrl: "https://www.tiktok.com/@almabellahairstudio",
   directionsUrl:
     "https://www.google.com/maps/dir/?api=1&destination=" +
     encodeURIComponent("Alma Bella Hair Studio, near Jomo Kenyatta University of Agriculture and Technology Main Gate, Juja, Kenya"),
