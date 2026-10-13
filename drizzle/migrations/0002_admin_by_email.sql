@@ -7,5 +7,5 @@ begin
   return new;
 end;
 $$;
-delete from public.user_roles where role = 'admin' and user_id not in (select id from auth.users where lower(email) = 'nyaregat@gmail.com');
 insert into public.user_roles (user_id, role) select id, 'admin' from auth.users where lower(email) = 'nyaregat@gmail.com' on conflict do nothing;
+
