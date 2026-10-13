@@ -14,7 +14,8 @@ export const Route = createFileRoute("/contact")({
   component: Contact,
 });
 
-const allServices = [...hairServices, ...kidsStyles, ...nailServices].map((s) => s.name);
+const allServiceItems = [...hairServices, ...kidsStyles, ...nailServices];
+const allServices = allServiceItems.map((s) => s.name);
 const field = "mt-1.5 w-full rounded-lg border border-input bg-card px-3 py-2.5 focus:border-primary";
 
 function Contact() {
@@ -32,7 +33,9 @@ function Contact() {
     if (service && !allServices.includes(service)) return setError("Please choose a service from the list.");
     if (date && date < today) return setError("Please choose today or a future date.");
     setError("");
-    window.open(waLink({ name: name || undefined, service: service || undefined, date: date || undefined, time: time || undefined, note: note || undefined }), "_blank", "noopener,noreferrer");
+    const selectedService = allServiceItems.find((item) => item.name === service);
+    const imageUrl = selectedService ? new URL(selectedService.image, window.location.origin).toString() : undefined;
+    window.open(waLink({ name: name || undefined, service: service || undefined, imageUrl, date: date || undefined, time: time || undefined, note: note || undefined }), "_blank", "noopener,noreferrer");
   }
 
   return (
@@ -77,3 +80,4 @@ function Contact() {
     </section>
   );
 }
+

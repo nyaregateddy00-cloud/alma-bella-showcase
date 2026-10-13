@@ -1,15 +1,15 @@
-import hero from "@/assets/hero.jpg";
-import knotless from "@/assets/knotless.jpg";
-import cornrows from "@/assets/cornrows.jpg";
-import nails from "@/assets/nails.jpg";
-import boho from "@/assets/boho.jpg";
-import stitch from "@/assets/stitch.jpg";
-import kids from "@/assets/kids.jpg";
-import locs from "@/assets/locs.jpg";
-import box from "@/assets/box.jpg";
-import twist from "@/assets/twist.jpg";
-import wig from "@/assets/wig.jpg";
-import crochet from "@/assets/crochet.jpg";
+const hero = "https://images.pexels.com/photos/15576674/pexels-photo-15576674.jpeg?auto=compress&cs=tinysrgb&w=1600";
+const knotless = "https://images.pexels.com/photos/16089266/pexels-photo-16089266.jpeg?auto=compress&cs=tinysrgb&w=1400";
+const cornrows = "https://images.pexels.com/photos/11269003/pexels-photo-11269003.jpeg?auto=compress&cs=tinysrgb&w=1400";
+const nails = "https://images.pexels.com/photos/6830805/pexels-photo-6830805.jpeg?auto=compress&cs=tinysrgb&w=1400";
+const boho = "https://images.pexels.com/photos/17463802/pexels-photo-17463802.jpeg?auto=compress&cs=tinysrgb&w=1400";
+const stitch = "https://images.pexels.com/photos/34221950/pexels-photo-34221950.jpeg?auto=compress&cs=tinysrgb&w=1400";
+const kids = "https://images.pexels.com/photos/32437465/pexels-photo-32437465.jpeg?auto=compress&cs=tinysrgb&w=1400";
+const locs = "https://images.pexels.com/photos/9522866/pexels-photo-9522866.jpeg?auto=compress&cs=tinysrgb&w=1400";
+const box = "https://images.pexels.com/photos/34221950/pexels-photo-34221950.jpeg?auto=compress&cs=tinysrgb&w=1400";
+const twist = "https://images.pexels.com/photos/36868177/pexels-photo-36868177.jpeg?auto=compress&cs=tinysrgb&w=1400";
+const wig = "https://images.pexels.com/photos/6923414/pexels-photo-6923414.jpeg?auto=compress&cs=tinysrgb&w=1400";
+const crochet = "https://images.pexels.com/photos/9522866/pexels-photo-9522866.jpeg?auto=compress&cs=tinysrgb&w=1400";
 
 export const images = { hero, knotless, cornrows, nails, boho, stitch, kids, locs, box, twist, wig, crochet };
 
@@ -27,13 +27,14 @@ export const BUSINESS = {
 };
 
 /** Build an official WhatsApp click-to-chat URL with a prefilled booking message. */
-export function waLink(opts: { service?: string | undefined; date?: string | undefined; time?: string | undefined; name?: string | undefined; note?: string | undefined } = {}) {
+export function waLink(opts: { service?: string | undefined; date?: string | undefined; time?: string | undefined; name?: string | undefined; note?: string | undefined; imageUrl?: string | undefined } = {}) {
   const lines = ["Hello Alma Bella Hair Studio! 👋💕", ""];
   if (opts.service) {
-    lines.push(`I'd like to book ${opts.service}.`);
+    lines.push(`I'm interested in ${opts.service} and would like to inquire about it.`);
   } else {
     lines.push("I would like to book an appointment.");
   }
+  if (opts.imageUrl) lines.push(`Reference image: ${opts.imageUrl}`);
   if (opts.name) lines.push(`Name: ${opts.name}`);
   if (opts.date) lines.push(`Preferred date: ${opts.date}`);
   if (opts.time) lines.push(`Preferred time: ${opts.time}`);
@@ -43,6 +44,12 @@ export function waLink(opts: { service?: string | undefined; date?: string | und
 }
 
 export type Item = { name: string; category: string; image: string; description: string; price?: string };
+
+/** Add the selected site's public image URL to a WhatsApp click-to-chat link. */
+export function prepareWhatsAppInquiry(link: HTMLAnchorElement, item: Pick<Item, "name" | "image">) {
+  const imageUrl = new URL(item.image, window.location.origin).toString();
+  link.href = waLink({ service: item.name, imageUrl });
+}
 
 // Prices are intentionally omitted until verified by the studio.
 export const hairServices: Item[] = [
@@ -93,3 +100,4 @@ export const values = [
   "Neat, clean & comfortable salon",
   "Customer satisfaction",
 ];
+

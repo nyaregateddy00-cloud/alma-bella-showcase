@@ -12,7 +12,6 @@ const field = "mt-1.5 w-full rounded-lg border border-input bg-card px-3 py-2.5 
 
 function AuthPage() {
   const navigate = useNavigate();
-  const [mode, setMode] = useState<"in" | "up">("in");
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -28,16 +27,16 @@ function AuthPage() {
     const email = String(f.get("email")).trim();
     const password = String(f.get("password"));
     if (!/^\S+@\S+\.\S+$/.test(email)) return setMsg("Please enter a valid email.");
-    if (password.length < 8) return setMsg("Password must be at least 8 characters.");
+    if (!password) return setMsg("Enter your password.");
     setBusy(true); setMsg("");
-    if (mode === "in") {
+    try {
       const { error } = await supabase.auth.signInWithPassword({ email, password });
       if (error) setMsg(error.message);
-    } else {
-      const { error } = await supabase.auth.signUp({ email, password, options: { emailRedirectTo: window.location.origin + "/admin" } });
-      setMsg(error ? error.message : "Check your email to confirm your account, then sign in.");
+    } catch {
+      setMsg("Sign in failed. Please try again.");
+    } finally {
+      setBusy(false);
     }
-    setBusy(false);
   }
 
   async function google() {
@@ -48,18 +47,16 @@ function AuthPage() {
   return (
     <section className="mx-auto max-w-md px-5 py-20">
       <p className="eyebrow">Studio area</p>
-      <h1 className="mt-2 text-4xl">{mode === "in" ? "Sign in" : "Create account"}</h1>
-      <p className="mt-2 text-sm text-muted-foreground">Only for the studio admin. Visitors don&apos;t need to sign in to use the website.</p>
+      <h1 className="mt-2 text-4xl">Studio admin sign in</h1>
+      <p className="mt-2 text-sm text-muted-foreground">This area is for the studio admin only. Clients can browse services and photos without an account.</p>
       <button onClick={google} className="btn-outline-rose mt-8 w-full">Continue with Google</button>
       <form onSubmit={submit} className="mt-6 grid gap-4" noValidate>
         <label className="text-sm">Email<input name="email" type="email" autoComplete="email" className={field} /></label>
-        <label className="text-sm">Password<input name="password" type="password" autoComplete={mode === "in" ? "current-password" : "new-password"} className={field} /></label>
+        <label className="text-sm">Password<input name="password" type="password" autoComplete="current-password" className={field} /></label>
         {msg && <p role="alert" className="text-sm text-primary">{msg}</p>}
-        <button disabled={busy} className="btn-rose disabled:opacity-60">{mode === "in" ? "Sign in" : "Sign up"}</button>
+        <button disabled={busy} className="btn-rose disabled:opacity-60">{busy ? "Signing in…" : "Sign in"}</button>
       </form>
-      <button onClick={() => { setMode(mode === "in" ? "up" : "in"); setMsg(""); }} className="mt-4 text-sm text-primary hover:underline">
-        {mode === "in" ? "No account yet? Create one" : "Already have an account? Sign in"}
-      </button>
     </section>
   );
 }
+

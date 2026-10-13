@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { ArrowRight } from "lucide-react";
-import { waLink, type Item } from "@/lib/site";
+import { prepareWhatsAppInquiry, waLink, type Item } from "@/lib/site";
 import { WhatsAppIcon } from "./Layout";
 
-export function ServiceCard({ item, cta = "Book This Service" }: { item: Item; cta?: string | undefined }) {
+export function ServiceCard({ item, cta = "Ask About This Service" }: { item: Item; cta?: string | undefined }) {
   return (
     <article className="group flex flex-col overflow-hidden rounded-xl bg-card shadow-sm ring-1 ring-border/60">
       <div className="aspect-[4/5] overflow-hidden">
@@ -14,7 +14,7 @@ export function ServiceCard({ item, cta = "Book This Service" }: { item: Item; c
         <h3 className="text-xl">{item.name}</h3>
         <p className="mt-1.5 flex-1 text-sm text-muted-foreground">{item.description}</p>
         <p className="mt-3 text-xs font-medium uppercase tracking-wider text-gold">{item.price ?? "Contact us for pricing"}</p>
-        <a href={waLink({ service: item.name })} target="_blank" rel="noopener noreferrer" className="btn-outline-rose mt-4 !py-2 text-sm">
+        <a href={waLink({ service: item.name })} onClick={(event) => prepareWhatsAppInquiry(event.currentTarget, item)} target="_blank" rel="noopener noreferrer" className="btn-outline-rose mt-4 !py-2 text-sm">
           <WhatsAppIcon className="h-4 w-4" /> {cta}
         </a>
       </div>
@@ -47,7 +47,7 @@ export function FilteredGrid({ items, cta }: { items: Item[]; cta?: string }) {
 
 export function MiniCard({ item, href }: { item: Item; href?: string }) {
   return (
-    <a href={href ?? waLink({ service: item.name })} target="_blank" rel="noopener noreferrer" className="group overflow-hidden rounded-xl bg-blush">
+    <a href={href ?? waLink({ service: item.name })} onClick={(event) => prepareWhatsAppInquiry(event.currentTarget, item)} target="_blank" rel="noopener noreferrer" className="group overflow-hidden rounded-xl bg-blush">
       <img src={item.image} alt={item.name} loading="lazy" width={800} height={1008} className="aspect-[4/3] w-full object-cover object-top transition-transform duration-500 group-hover:scale-105" />
       <span className="flex items-center justify-between px-4 py-3 font-serif text-lg">
         {item.name} <ArrowRight className="h-4 w-4 text-primary" />
@@ -55,3 +55,4 @@ export function MiniCard({ item, href }: { item: Item; href?: string }) {
     </a>
   );
 }
+

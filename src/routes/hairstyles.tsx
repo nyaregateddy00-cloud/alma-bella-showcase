@@ -3,7 +3,7 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { photosQuery } from "@/lib/photos";
 import { X } from "lucide-react";
-import { gallery, images, waLink, type Item } from "@/lib/site";
+import { gallery, images, prepareWhatsAppInquiry, waLink, type Item } from "@/lib/site";
 import { seo } from "@/lib/seo";
 import { PageHero, WhatsAppIcon, BookingNote } from "@/components/site/Layout";
 
@@ -46,7 +46,7 @@ function Gallery() {
               </button>
               <figcaption className="flex items-center justify-between gap-2 p-3">
                 <span className="font-serif text-lg">{g.name}</span>
-                <a href={waLink({ service: g.name })} target="_blank" rel="noopener noreferrer" className="text-xs font-medium text-primary hover:underline">Book This Style</a>
+                <a href={waLink({ service: g.name })} onClick={(event) => prepareWhatsAppInquiry(event.currentTarget, g)} target="_blank" rel="noopener noreferrer" className="text-xs font-medium text-primary hover:underline">Ask About This Style</a>
               </figcaption>
             </figure>
           ))}
@@ -62,7 +62,7 @@ function Gallery() {
               <p className="eyebrow">{open.category}</p>
               <h2 className="text-3xl">{open.name}</h2>
               <p className="text-muted-foreground">{open.description}. Contact us for pricing and availability.</p>
-              <a href={waLink({ service: open.name })} target="_blank" rel="noopener noreferrer" className="btn-rose"><WhatsAppIcon /> Book This Style</a>
+              <a href={waLink({ service: open.name })} onClick={(event) => prepareWhatsAppInquiry(event.currentTarget, open)} target="_blank" rel="noopener noreferrer" className="btn-rose"><WhatsAppIcon /> Ask About This Style</a>
               <BookingNote />
             </div>
             <button onClick={() => setOpen(null)} autoFocus aria-label="Close" className="absolute right-3 top-3 rounded-full bg-card p-2 shadow"><X className="h-5 w-5" /></button>
@@ -72,3 +72,4 @@ function Gallery() {
     </>
   );
 }
+
