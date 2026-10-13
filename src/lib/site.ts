@@ -9,7 +9,7 @@ const locs = "https://images.pexels.com/photos/9522866/pexels-photo-9522866.jpeg
 const box = "https://images.pexels.com/photos/10398045/pexels-photo-10398045.jpeg?auto=compress&cs=tinysrgb&w=1400";
 const twist = "https://images.pexels.com/photos/36868177/pexels-photo-36868177.jpeg?auto=compress&cs=tinysrgb&w=1400";
 const wig = "/wig-install-sleek-side-part.jpeg";
-const crochet = "https://images.pexels.com/photos/9928070/pexels-photo-9928070.jpeg?auto=compress&cs=tinysrgb&w=1400";
+const crochet = "/crochet-curls-voluminous.jpeg";
 
 export const images = { hero, knotless, cornrows, nails, boho, stitch, kids, locs, box, twist, wig, crochet };
 
@@ -113,6 +113,7 @@ export const gallery: Item[] = [
   { name: "Stitch Braids", category: "Stitch Braids", image: stitch, description: "Zig-zag stitch braids" },
   { name: "Stitch Braids Ponytail", category: "Stitch Braids", image: "/stitch-braids-ponytail.jpeg", description: "Feed-in stitch braids swept into a long ponytail" },
   { name: "Crochet Curls", category: "Crochet Styles", image: crochet, description: "Spiral crochet curls" },
+  { name: "Voluminous Crochet Curls", category: "Crochet Styles", image: "/crochet-curls-voluminous.jpeg", description: "Full, natural-looking crochet curls with a soft shape" },
   { name: "Locs", category: "Dreadlocks", image: locs, description: "Retouched locs in an updo" },
   { name: "Short Faux Locs Bob", category: "Dreadlocks", image: "/short-faux-locs-bob.jpeg", description: "Short faux locs styled in a bob with braided crown details" },
   { name: "Locs in a Half-Up Top Knot", category: "Dreadlocks", image: "/locs-half-up-top-knot.jpeg", description: "Natural locs gathered into a half-up top knot" },
