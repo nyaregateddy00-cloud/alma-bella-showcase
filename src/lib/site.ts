@@ -27,14 +27,13 @@ export const BUSINESS = {
 };
 
 /** Build an official WhatsApp click-to-chat URL with a prefilled booking message. */
-export function waLink(opts: { service?: string | undefined; date?: string | undefined; time?: string | undefined; name?: string | undefined; note?: string | undefined; imageUrl?: string | undefined } = {}) {
+export function waLink(opts: { service?: string | undefined; date?: string | undefined; time?: string | undefined; name?: string | undefined; note?: string | undefined } = {}) {
   const lines = ["Hello Alma Bella Hair Studio! 👋💕", ""];
   if (opts.service) {
     lines.push(`I'm interested in ${opts.service} and would like to inquire about it.`);
   } else {
     lines.push("I would like to book an appointment.");
   }
-  if (opts.imageUrl) lines.push(`Reference image: ${opts.imageUrl}`);
   if (opts.name) lines.push(`Name: ${opts.name}`);
   if (opts.date) lines.push(`Preferred date: ${opts.date}`);
   if (opts.time) lines.push(`Preferred time: ${opts.time}`);
@@ -45,10 +44,54 @@ export function waLink(opts: { service?: string | undefined; date?: string | und
 
 export type Item = { name: string; category: string; image: string; description: string; price?: string };
 
-/** Add the selected site's public image URL to a WhatsApp click-to-chat link. */
-export function prepareWhatsAppInquiry(link: HTMLAnchorElement, item: Pick<Item, "name" | "image">) {
-  const imageUrl = new URL(item.image, window.location.origin).toString();
-  link.href = waLink({ service: item.name, imageUrl });
+/** Share the selected photo as an attachment where supported; otherwise download it for manual attachment. */
+export async function shareWhatsAppInquiry(item: Pick<Item, "name" | "image">, details: { name?: string; date?: string; time?: string; note?: string } = {}) {
+  const message = [
+    "Hello Alma Bella Hair Studio! 👋💕",
+    "",
+    `I'm interested in ${item.name} and would like to inquire about it.`,
+    ...(details.name ? [`Name: ${details.name}`] : []),
+    ...(details.date ? [`Preferred date: ${details.date}`] : []),
+    ...(details.time ? [`Preferred time: ${details.time}`] : []),
+    ...(details.note ? [`Note: ${details.note}`] : []),
+    "Please let me know your availability and pricing.",
+    "",
+    "Thank you!",
+  ].join("\n");
+  const fallbackTab = window.open("about:blank", "_blank");
+
+  try {
+    const response = await fetch(item.image);
+    if (!response.ok) throw new Error("Could not load the selected photo.");
+    const blob = await response.blob();
+    const mime = blob.type || "image/jpeg";
+    const ext = mime.split("/")[1]?.replace("jpeg", "jpg") || "jpg";
+    const file = new File([blob], `alma-bella-${item.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}.${ext}`, { type: mime });
+
+    if (typeof navigator.share === "function" && typeof navigator.canShare === "function" && navigator.canShare({ files: [file] })) {
+      await navigator.share({ files: [file], title: `Alma Bella — ${item.name}`, text: message });
+      fallbackTab?.close();
+      return;
+    }
+
+    const photoUrl = URL.createObjectURL(blob);
+    const download = document.createElement("a");
+    download.href = photoUrl;
+    download.download = file.name;
+    download.click();
+    URL.revokeObjectURL(photoUrl);
+    window.alert("The photo has been downloaded. Attach it in WhatsApp before sending your inquiry.");
+  } catch (error) {
+    if (error instanceof DOMException && error.name === "AbortError") {
+      fallbackTab?.close();
+      return;
+    }
+    window.alert("Your browser could not share the photo automatically. You can still send your inquiry and attach the photo in WhatsApp.");
+  }
+
+  const chat = waLink({ service: item.name });
+  if (fallbackTab) fallbackTab.location.href = chat;
+  else window.location.href = chat;
 }
 
 // Prices are intentionally omitted until verified by the studio.

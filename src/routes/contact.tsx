@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
 import { MapPin, Phone, Music2 } from "lucide-react";
-import { BUSINESS, waLink, hairServices, kidsStyles, nailServices } from "@/lib/site";
+import { BUSINESS, shareWhatsAppInquiry, waLink, hairServices, kidsStyles, nailServices } from "@/lib/site";
 import { seo } from "@/lib/seo";
 import { WhatsAppIcon, BookingNote } from "@/components/site/Layout";
 
@@ -34,8 +34,12 @@ function Contact() {
     if (date && date < today) return setError("Please choose today or a future date.");
     setError("");
     const selectedService = allServiceItems.find((item) => item.name === service);
-    const imageUrl = selectedService ? new URL(selectedService.image, window.location.origin).toString() : undefined;
-    window.open(waLink({ name: name || undefined, service: service || undefined, imageUrl, date: date || undefined, time: time || undefined, note: note || undefined }), "_blank", "noopener,noreferrer");
+    const details = { name: name || undefined, date: date || undefined, time: time || undefined, note: note || undefined };
+    if (selectedService) {
+      void shareWhatsAppInquiry(selectedService, details);
+    } else {
+      window.open(waLink(details), "_blank", "noopener,noreferrer");
+    }
   }
 
   return (
