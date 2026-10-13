@@ -135,13 +135,13 @@ export const kidsStyles: Item[] = [
 ];
 
 export const nailServices: Item[] = [
-  { name: "Manicure", category: "Nails", image: nails, description: "Shaping, cuticle care and a polished finish." },
-  { name: "Pedicure", category: "Nails", image: nails, description: "Relaxing foot care with a clean, neat finish." },
-  { name: "Gel Application", category: "Nails", image: nails, description: "Glossy, long-wearing gel colour." },
-  { name: "Tips", category: "Nails", image: nails, description: "Added length shaped just the way you like." },
-  { name: "Acrylics", category: "Nails", image: nails, description: "Strong, sculpted acrylic nails." },
-  { name: "Builder Gel", category: "Nails", image: nails, description: "Strengthening overlay for natural nails." },
-  { name: "Nail Art", category: "Nails", image: nails, description: "Custom designs, French tips and sparkle." },
+  { name: "Manicure", category: "Nails", image: "/nails-french-green.jpeg", description: "Shaping, cuticle care and a polished finish." },
+  { name: "Pedicure", category: "Nails", image: "/nails-pedicure.jpeg", description: "Relaxing foot care with a clean, neat finish." },
+  { name: "Gel Application", category: "Nails", image: "/nails-nude-gold.jpeg", description: "Glossy, long-wearing gel colour." },
+  { name: "Tips", category: "Nails", image: "/nails-french-brown.jpeg", description: "Added length shaped just the way you like." },
+  { name: "Acrylics", category: "Nails", image: "/nails-tortoiseshell.jpeg", description: "Strong, sculpted acrylic nails." },
+  { name: "Builder Gel", category: "Nails", image: "/nails-french-green.jpeg", description: "Strengthening overlay for natural nails." },
+  { name: "Nail Art", category: "Nails", image: "/nails-nude-gold.jpeg", description: "Custom designs, French tips and sparkle." },
 ];
 
 export const values = [
