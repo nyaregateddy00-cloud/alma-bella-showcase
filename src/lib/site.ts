@@ -126,6 +126,8 @@ export const gallery: Item[] = [
   { name: "Brown French Tips", category: "Nails", image: "/nails-french-brown.jpeg", description: "Warm brown and crisp white French tip design" },
   { name: "French Tip Pedicure", category: "Nails", image: "/nails-pedicure.jpeg", description: "Blush pink pedicure with clean white French tips" },
   { name: "Nude and Gold Nail Art", category: "Nails", image: "/nails-nude-gold.jpeg", description: "Glossy nude nails with gold accents and patterned details" },
+  { name: "Pink Floral Gold Nail Art", category: "Nails", image: "/nails-pink-floral-gold.jpeg", description: "Pink floral accents with sculpted gold details" },
+  { name: "Burgundy Stiletto Nails", category: "Nails", image: "/nails-burgundy-stiletto.jpeg", description: "Glossy burgundy stiletto nails with gold accessories" },
 ];
 
 export const kidsStyles: Item[] = [
@@ -139,9 +141,9 @@ export const nailServices: Item[] = [
   { name: "Pedicure", category: "Nails", image: "/nails-pedicure.jpeg", description: "Relaxing foot care with a clean, neat finish." },
   { name: "Gel Application", category: "Nails", image: "/nails-nude-gold.jpeg", description: "Glossy, long-wearing gel colour." },
   { name: "Tips", category: "Nails", image: "/nails-french-brown.jpeg", description: "Added length shaped just the way you like." },
-  { name: "Acrylics", category: "Nails", image: "/nails-tortoiseshell.jpeg", description: "Strong, sculpted acrylic nails." },
+  { name: "Acrylics", category: "Nails", image: "/nails-burgundy-stiletto.jpeg", description: "Strong, sculpted acrylic nails." },
   { name: "Builder Gel", category: "Nails", image: "/nails-french-green.jpeg", description: "Strengthening overlay for natural nails." },
-  { name: "Nail Art", category: "Nails", image: "/nails-nude-gold.jpeg", description: "Custom designs, French tips and sparkle." },
+  { name: "Nail Art", category: "Nails", image: "/nails-pink-floral-gold.jpeg", description: "Custom designs, French tips and sparkle." },
 ];
 
 export const values = [
