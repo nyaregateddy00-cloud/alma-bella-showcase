@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
 import { MapPin, Phone, Music2 } from "lucide-react";
-import { BUSINESS, shareWhatsAppInquiry, waLink, hairServices, kidsStyles, nailServices } from "@/lib/site";
+import { BUSINESS, waLink, hairServices, kidsStyles, nailServices } from "@/lib/site";
 import { seo } from "@/lib/seo";
 import { WhatsAppIcon, BookingNote } from "@/components/site/Layout";
 
@@ -14,8 +14,7 @@ export const Route = createFileRoute("/contact")({
   component: Contact,
 });
 
-const allServiceItems = [...hairServices, ...kidsStyles, ...nailServices];
-const allServices = allServiceItems.map((s) => s.name);
+const allServices = [...hairServices, ...kidsStyles, ...nailServices].map((s) => s.name);
 const field = "mt-1.5 w-full rounded-lg border border-input bg-card px-3 py-2.5 focus:border-primary";
 
 function Contact() {
@@ -34,13 +33,13 @@ function Contact() {
     if (service && !allServices.includes(service)) return setError("Please choose a service from the list.");
     if (date && date < today) return setError("Please choose today or a future date.");
     setError("");
-    const selectedService = allServiceItems.find((item) => item.name === service);
-    const details = { name: name || undefined, date: date || undefined, time: time || undefined, note: note || undefined };
-    if (selectedService) {
-      void shareWhatsAppInquiry(selectedService, details);
-    } else {
-      window.open(waLink(details), "_blank", "noopener,noreferrer");
-    }
+    window.open(waLink({
+      name: name || undefined,
+      service: service || undefined,
+      date: date || undefined,
+      time: time || undefined,
+      note: note || undefined,
+    }), "_blank", "noopener,noreferrer");
   }
 
   return (
