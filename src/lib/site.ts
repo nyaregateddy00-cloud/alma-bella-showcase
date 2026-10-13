@@ -26,72 +26,63 @@ export const BUSINESS = {
     encodeURIComponent("Alma Bella Hair Studio, near Jomo Kenyatta University of Agriculture and Technology Main Gate, Juja, Kenya"),
 };
 
-/** Build an official WhatsApp click-to-chat URL with a prefilled booking message. */
-export function waLink(opts: { service?: string | undefined; date?: string | undefined; time?: string | undefined; name?: string | undefined; note?: string | undefined } = {}) {
+export type WhatsAppDetails = {
+  service?: string;
+  hairstyle?: string;
+  referenceImageUrl?: string;
+  name?: string;
+  phone?: string;
+  email?: string;
+  date?: string;
+  time?: string;
+  alternativeDate?: string;
+  alternativeTime?: string;
+  note?: string;
+};
+
+/** Build a WhatsApp click-to-chat URL; the customer still taps Send in WhatsApp. */
+export function waLink(opts: WhatsAppDetails = {}) {
   const lines = ["Hello Alma Bella Hair Studio! 👋💕", ""];
-  if (opts.service) {
-    lines.push(`I'm interested in ${opts.service} and would like to inquire about it.`);
-  } else {
-    lines.push("I would like to book an appointment.");
-  }
+  lines.push(opts.service || opts.hairstyle ? "I would like to enquire about booking an appointment." : "I would like to book an appointment.");
   if (opts.name) lines.push(`Name: ${opts.name}`);
+  if (opts.phone) lines.push(`Phone: ${opts.phone}`);
+  if (opts.email) lines.push(`Email: ${opts.email}`);
+  if (opts.service) lines.push(`Service: ${opts.service}`);
+  if (opts.hairstyle) lines.push(`Hairstyle: ${opts.hairstyle}`);
+  if (opts.referenceImageUrl) lines.push(`Reference picture: ${opts.referenceImageUrl}`);
   if (opts.date) lines.push(`Preferred date: ${opts.date}`);
   if (opts.time) lines.push(`Preferred time: ${opts.time}`);
-  if (opts.note) lines.push(`Note: ${opts.note}`);
-  lines.push("", "Please let me know your availability and pricing.", "", "Thank you!");
+  if (opts.alternativeDate) lines.push(`Alternative date: ${opts.alternativeDate}`);
+  if (opts.alternativeTime) lines.push(`Alternative time: ${opts.alternativeTime}`);
+  if (opts.note) lines.push(`Additional notes: ${opts.note}`);
+  lines.push("", "Please let me know your availability and pricing. This is a request, not a confirmed appointment.", "", "Thank you! ❤️");
   return `https://wa.me/${BUSINESS.whatsapp}?text=${encodeURIComponent(lines.join("\n"))}`;
 }
 
 export type Item = { name: string; category: string; image: string; description: string; price?: string };
 
-/** Share the selected photo as an attachment where supported; otherwise download it for manual attachment. */
-export async function shareWhatsAppInquiry(item: Pick<Item, "name" | "image">, details: { name?: string; date?: string; time?: string; note?: string } = {}) {
-  const message = [
-    "Hello Alma Bella Hair Studio! 👋💕",
-    "",
-    `I'm interested in ${item.name} and would like to inquire about it.`,
-    ...(details.name ? [`Name: ${details.name}`] : []),
-    ...(details.date ? [`Preferred date: ${details.date}`] : []),
-    ...(details.time ? [`Preferred time: ${details.time}`] : []),
-    ...(details.note ? [`Note: ${details.note}`] : []),
-    "Please let me know your availability and pricing.",
-    "",
-    "Thank you!",
-  ].join("\n");
-  const fallbackTab = window.open("about:blank", "_blank");
-
+/** Only use permanent, publicly accessible Pexels links in WhatsApp messages. */
+export function publicReferenceImageUrl(image: string): string | undefined {
   try {
-    const response = await fetch(item.image);
-    if (!response.ok) throw new Error("Could not load the selected photo.");
-    const blob = await response.blob();
-    const mime = blob.type || "image/jpeg";
-    const ext = mime.split("/")[1]?.replace("jpeg", "jpg") || "jpg";
-    const file = new File([blob], `alma-bella-${item.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}.${ext}`, { type: mime });
-
-    if (typeof navigator.share === "function" && typeof navigator.canShare === "function" && navigator.canShare({ files: [file] })) {
-      await navigator.share({ files: [file], title: `Alma Bella — ${item.name}`, text: message });
-      fallbackTab?.close();
-      return;
-    }
-
-    const photoUrl = URL.createObjectURL(blob);
-    const download = document.createElement("a");
-    download.href = photoUrl;
-    download.download = file.name;
-    download.click();
-    URL.revokeObjectURL(photoUrl);
-    window.alert("The photo has been downloaded. Attach it in WhatsApp before sending your inquiry.");
-  } catch (error) {
-    if (error instanceof DOMException && error.name === "AbortError") {
-      fallbackTab?.close();
-      return;
-    }
-    window.alert("Your browser could not share the photo automatically. You can still send your inquiry and attach the photo in WhatsApp.");
+    const url = new URL(image);
+    return url.protocol === "https:" && url.hostname === "images.pexels.com" ? url.href : undefined;
+  } catch {
+    return undefined;
   }
+}
 
-  const chat = waLink({ service: item.name, ...details });
-  if (fallbackTab) fallbackTab.location.href = chat;
-  else window.location.href = chat;
+/** Open a WhatsApp enquiry with the selected service/style and public image URL where available. */
+export function shareWhatsAppInquiry(item: Pick<Item, "name" | "image" | "category">, details: Omit<WhatsAppDetails, "referenceImageUrl"> = {}) {
+  const referenceImageUrl = publicReferenceImageUrl(item.image);
+  const note = [details.note, referenceImageUrl ? undefined : "I can attach the reference picture directly in this WhatsApp chat."].filter(Boolean).join("\n");
+  const url = waLink({
+    ...details,
+    service: details.service ?? item.name,
+    hairstyle: details.hairstyle ?? (item.category === "Nails" ? undefined : item.name),
+    referenceImageUrl,
+    note: note || undefined,
+  });
+  window.open(url, "_blank", "noopener,noreferrer");
 }
 
 // Prices are intentionally omitted until verified by the studio.
@@ -143,4 +134,3 @@ export const values = [
   "Neat, clean & comfortable salon",
   "Customer satisfaction",
 ];
-

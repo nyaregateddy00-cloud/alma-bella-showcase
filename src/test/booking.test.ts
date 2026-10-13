@@ -1,0 +1,48 @@
+import { describe, expect, it } from "vitest";
+import { getLatestBookingDate, getTimeOptions, isValidPreferredDate } from "@/lib/booking-config";
+import { publicReferenceImageUrl, waLink } from "@/lib/site";
+
+describe("booking preferences", () => {
+  it("rejects past and malformed dates while allowing today and future preferences", () => {
+    expect(isValidPreferredDate("2026-10-12", "2026-10-13")).toBe(false);
+    expect(isValidPreferredDate("2026-10-13", "2026-10-13")).toBe(true);
+    expect(isValidPreferredDate("2026-10-14", "2026-10-13")).toBe(true);
+    expect(isValidPreferredDate("2026-02-30", "2026-02-01")).toBe(false);
+    expect(isValidPreferredDate("", "2026-10-13")).toBe(false);
+  });
+
+  it("leaves the booking horizon and times unconfigured until studio hours are verified", () => {
+    expect(getLatestBookingDate("2026-10-13")).toBeUndefined();
+    expect(getTimeOptions("2026-10-14")).toBeNull();
+  });
+});
+
+describe("WhatsApp hairstyle references", () => {
+  it("only shares publicly reachable Pexels reference images", () => {
+    expect(publicReferenceImageUrl("https://images.pexels.com/photos/123/photo.jpeg")).toBe("https://images.pexels.com/photos/123/photo.jpeg");
+    expect(publicReferenceImageUrl("https://example.com/photo.jpg")).toBeUndefined();
+    expect(publicReferenceImageUrl("/private/signed/photo.jpg")).toBeUndefined();
+  });
+
+  it("encodes the selected service, hairstyle, preferences and public image in the business chat link", () => {
+    const url = new URL(waLink({
+      service: "Knotless Braids",
+      hairstyle: "Boho Ponytail",
+      referenceImageUrl: "https://images.pexels.com/photos/123/photo.jpeg",
+      name: "Amina Example",
+      date: "2026-10-20",
+      time: "10:30",
+      alternativeDate: "2026-10-21",
+      note: "Please advise on pricing",
+    }));
+    const message = url.searchParams.get("text") ?? "";
+    expect(url.pathname).toBe("/254796948495");
+    expect(message).toContain("Service: Knotless Braids");
+    expect(message).toContain("Hairstyle: Boho Ponytail");
+    expect(message).toContain("Reference picture: https://images.pexels.com/photos/123/photo.jpeg");
+    expect(message).toContain("Preferred date: 2026-10-20");
+    expect(message).toContain("Alternative date: 2026-10-21");
+    expect(message).toContain("Additional notes: Please advise on pricing");
+    expect(message).not.toContain("Alternative time:");
+  });
+});

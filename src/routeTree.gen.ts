@@ -18,6 +18,7 @@ import { Route as HairstylesRouteImport } from './routes/hairstyles'
 import { Route as KidsRouteImport } from './routes/kids'
 import { Route as NailsRouteImport } from './routes/nails'
 import { Route as ServicesRouteImport } from './routes/services'
+import { Route as BookingRouteImport } from './routes/booking'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 
 const IndexRoute = IndexRouteImport.update({
@@ -64,6 +65,11 @@ const ServicesRoute = ServicesRouteImport.update({
   path: '/services',
   getParentRoute: () => rootRouteImport,
 } as any)
+const BookingRoute = BookingRouteImport.update({
+  id: '/booking',
+  path: '/booking',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
   id: '/admin',
   path: '/admin',
@@ -79,6 +85,7 @@ export interface FileRoutesByFullPath {
   '/kids': typeof KidsRoute
   '/nails': typeof NailsRoute
   '/services': typeof ServicesRoute
+  '/booking': typeof BookingRoute
   '/admin': typeof AuthenticatedAdminRoute
 }
 export interface FileRoutesByTo {
@@ -90,6 +97,7 @@ export interface FileRoutesByTo {
   '/kids': typeof KidsRoute
   '/nails': typeof NailsRoute
   '/services': typeof ServicesRoute
+  '/booking': typeof BookingRoute
   '/admin': typeof AuthenticatedAdminRoute
 }
 export interface FileRoutesById {
@@ -103,6 +111,7 @@ export interface FileRoutesById {
   '/kids': typeof KidsRoute
   '/nails': typeof NailsRoute
   '/services': typeof ServicesRoute
+  '/booking': typeof BookingRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
 }
 export interface FileRouteTypes {
@@ -116,6 +125,7 @@ export interface FileRouteTypes {
     | '/kids'
     | '/nails'
     | '/services'
+    | '/booking'
     | '/admin'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -127,6 +137,7 @@ export interface FileRouteTypes {
     | '/kids'
     | '/nails'
     | '/services'
+    | '/booking'
     | '/admin'
   id:
     | '__root__'
@@ -152,6 +163,7 @@ export interface RootRouteChildren {
   KidsRoute: typeof KidsRoute
   NailsRoute: typeof NailsRoute
   ServicesRoute: typeof ServicesRoute
+  BookingRoute: typeof BookingRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -219,6 +231,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ServicesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/booking': {
+      id: '/booking'
+      path: '/booking'
+      fullPath: '/booking'
+      preLoaderRoute: typeof BookingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_authenticated/admin': {
       id: '/_authenticated/admin'
       path: '/admin'
@@ -250,6 +269,7 @@ const rootRouteChildren: RootRouteChildren = {
   KidsRoute: KidsRoute,
   NailsRoute: NailsRoute,
   ServicesRoute: ServicesRoute,
+  BookingRoute: BookingRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

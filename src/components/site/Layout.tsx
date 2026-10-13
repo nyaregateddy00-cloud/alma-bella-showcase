@@ -61,9 +61,9 @@ function Header() {
             </Link>
           ))}
         </nav>
-        <a href={waLink()} target="_blank" rel="noopener noreferrer" className="btn-rose hidden !py-2.5 text-sm sm:inline-flex">
+        <Link to="/booking" className="btn-rose hidden !py-2.5 text-sm sm:inline-flex">
           <CalendarHeart className="h-4 w-4" /> Book Appointment
-        </a>
+        </Link>
         <button type="button" className="rounded-full p-2 text-foreground transition-colors hover:bg-secondary hover:text-primary lg:hidden" aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open} aria-controls="mobile-navigation" onClick={() => setOpen(!open)}>
           {open ? <X /> : <Menu />}
         </button>
@@ -76,9 +76,9 @@ function Header() {
               {n.label}
             </Link>
           ))}
-          <a href={waLink()} target="_blank" rel="noopener noreferrer" className="btn-rose mt-5 w-full">
-            <WhatsAppIcon /> Book on WhatsApp
-          </a>
+          <Link to="/booking" onClick={() => setOpen(false)} className="btn-rose mt-5 w-full">
+            <CalendarHeart className="h-4 w-4" /> Book Appointment
+          </Link>
           <a href={`tel:${BUSINESS.phoneTel}`} className="btn-outline-rose mt-3 w-full"><Phone className="h-4 w-4" /> Call {BUSINESS.phoneDisplay}</a>
         </nav>
       )}
@@ -165,6 +165,5 @@ export function PageHero({ eyebrow, title, script, text, image }: { eyebrow: str
 }
 
 export function BookingNote() {
-  return <p className="text-xs text-muted-foreground">Booking opens WhatsApp. The studio will confirm availability and pricing with you there.</p>;
+  return <p className="text-xs text-muted-foreground">WhatsApp opens with your enquiry prepared. The studio must confirm availability and pricing; sending an enquiry does not confirm an appointment.</p>;
 }
-

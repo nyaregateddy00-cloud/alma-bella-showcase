@@ -2,7 +2,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { photosQuery } from "@/lib/photos";
-import { X } from "lucide-react";
+import { CalendarHeart, X } from "lucide-react";
+import { Link } from "@tanstack/react-router";
 import { gallery, images, shareWhatsAppInquiry, waLink, type Item } from "@/lib/site";
 import { seo } from "@/lib/seo";
 import { PageHero, WhatsAppIcon, BookingNote } from "@/components/site/Layout";
@@ -58,9 +59,12 @@ function Gallery() {
                 <img src={g.image} alt={g.description} loading="lazy" width={800} height={1008}
                   className="aspect-[4/5] w-full object-cover object-top transition-transform duration-500 group-hover:scale-105" />
               </button>
-              <figcaption className="flex items-center justify-between gap-2 p-3">
+              <figcaption className="grid gap-2 p-3">
                 <span className="font-serif text-lg">{g.name}</span>
-                <a href={waLink({ service: g.name })} onClick={(event) => { event.preventDefault(); void shareWhatsAppInquiry(g); }} className="text-xs font-medium text-primary hover:underline">Share Photo & Ask</a>
+                <Link to="/booking" search={{ hairstyle: g.name }} className="inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline">
+                  <CalendarHeart className="h-4 w-4" /> Book This Style
+                </Link>
+                <a href={waLink({ service: g.name, hairstyle: g.name })} onClick={(event) => { event.preventDefault(); shareWhatsAppInquiry(g, { service: g.name, hairstyle: g.name }); }} className="text-sm font-medium text-foreground/80 hover:text-primary hover:underline">Enquire on WhatsApp</a>
               </figcaption>
             </figure>
           ))}
@@ -76,7 +80,8 @@ function Gallery() {
               <p className="eyebrow">{open.category}</p>
               <h2 id="gallery-dialog-title" className="text-3xl">{open.name}</h2>
               <p id="gallery-dialog-description" className="text-muted-foreground">{open.description}. Contact us for pricing and availability.</p>
-              <a href={waLink({ service: open.name })} onClick={(event) => { event.preventDefault(); void shareWhatsAppInquiry(open); }} className="btn-rose"><WhatsAppIcon /> Share Photo & Ask</a>
+              <Link to="/booking" search={{ hairstyle: open.name }} className="btn-rose"><CalendarHeart className="h-4 w-4" /> Book This Style</Link>
+              <a href={waLink({ service: open.name, hairstyle: open.name })} onClick={(event) => { event.preventDefault(); shareWhatsAppInquiry(open, { service: open.name, hairstyle: open.name }); }} className="btn-outline-rose"><WhatsAppIcon /> Enquire on WhatsApp</a>
               <BookingNote />
             </div>
             <button type="button" onClick={() => setOpen(null)} autoFocus aria-label="Close image preview" className="absolute right-3 top-3 rounded-full bg-card p-2 shadow"><X className="h-5 w-5" /></button>
@@ -86,4 +91,3 @@ function Gallery() {
     </>
   );
 }
-

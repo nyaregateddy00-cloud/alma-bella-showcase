@@ -1,9 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, CalendarHeart, MapPin, Phone, Heart, Sparkles, MessageCircle, Smile } from "lucide-react";
-import { BUSINESS, images, waLink, hairServices, kidsStyles, nailServices, gallery, type Item } from "@/lib/site";
+import { BUSINESS, images, hairServices, kidsStyles, nailServices, gallery, type Item } from "@/lib/site";
 import { seo } from "@/lib/seo";
 import { MiniCard } from "@/components/site/ServiceGrid";
-import { WhatsAppIcon, BookingNote } from "@/components/site/Layout";
+import { BookingNote } from "@/components/site/Layout";
 
 export const Route = createFileRoute("/")({
   head: () => seo(
@@ -40,9 +40,9 @@ function Home() {
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link to="/hairstyles" className="btn-rose">Explore Hairstyles <ArrowRight className="h-4 w-4" /></Link>
-              <a href={waLink()} target="_blank" rel="noopener noreferrer" className="btn-outline-rose bg-background/60">
+              <Link to="/booking" className="btn-outline-rose bg-background/60">
                 Book Your Appointment <CalendarHeart className="h-4 w-4" />
-              </a>
+              </Link>
             </div>
           </div>
         </div>
@@ -55,7 +55,7 @@ function Home() {
           <p className="eyebrow">Premium styles × Professional care × Always you</p>
         </div>
         <div className="mt-8 grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-6">
-          {signature.map((s) => <MiniCard key={s.name} item={s} href={waLink({ service: s.name })} />)}
+          {signature.map((s) => <MiniCard key={s.name} item={s} />)}
         </div>
         <div className="mt-8 flex flex-wrap items-center justify-around gap-4 rounded-xl bg-blush px-6 py-5">
           <span className="flex items-center gap-2"><MapPin className="h-5 w-5 text-primary" />{BUSINESS.location}</span>
@@ -127,7 +127,7 @@ function Home() {
             <div className="mt-3"><BookingNote /></div>
           </div>
           <div className="flex flex-wrap gap-3">
-            <a href={waLink()} target="_blank" rel="noopener noreferrer" className="btn-rose"><WhatsAppIcon /> Book Now</a>
+            <Link to="/booking" className="btn-rose"><CalendarHeart className="h-4 w-4" /> Book Appointment</Link>
             <a href={BUSINESS.directionsUrl} target="_blank" rel="noopener noreferrer" className="btn-outline-rose"><MapPin className="h-4 w-4" /> Directions</a>
           </div>
         </div>
@@ -135,4 +135,3 @@ function Home() {
     </>
   );
 }
-

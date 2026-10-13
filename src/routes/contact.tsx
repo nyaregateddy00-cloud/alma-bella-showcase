@@ -1,9 +1,8 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { useState, type FormEvent } from "react";
-import { MapPin, Phone, Music2 } from "lucide-react";
-import { BUSINESS, waLink, hairServices, kidsStyles, nailServices } from "@/lib/site";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { CalendarHeart, MapPin, Phone, Music2 } from "lucide-react";
+import { BUSINESS, waLink } from "@/lib/site";
 import { seo } from "@/lib/seo";
-import { WhatsAppIcon, BookingNote } from "@/components/site/Layout";
+import { WhatsAppIcon } from "@/components/site/Layout";
 
 export const Route = createFileRoute("/contact")({
   head: () => seo(
@@ -14,34 +13,7 @@ export const Route = createFileRoute("/contact")({
   component: Contact,
 });
 
-const allServices = [...hairServices, ...kidsStyles, ...nailServices].map((s) => s.name);
-const field = "mt-1.5 w-full rounded-lg border border-input bg-card px-3 py-2.5 focus:border-primary";
-
 function Contact() {
-  const [error, setError] = useState("");
-  const now = new Date();
-  const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
-
-  function submit(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    const f = new FormData(e.currentTarget);
-    const name = String(f.get("name") ?? "").trim().slice(0, 60);
-    const service = String(f.get("service") ?? "");
-    const date = String(f.get("date") ?? "");
-    const time = String(f.get("time") ?? "");
-    const note = String(f.get("note") ?? "").trim().slice(0, 300);
-    if (service && !allServices.includes(service)) return setError("Please choose a service from the list.");
-    if (date && date < today) return setError("Please choose today or a future date.");
-    setError("");
-    window.open(waLink({
-      name: name || undefined,
-      service: service || undefined,
-      date: date || undefined,
-      time: time || undefined,
-      note: note || undefined,
-    }), "_blank", "noopener,noreferrer");
-  }
-
   return (
     <section className="mx-auto grid max-w-7xl gap-12 px-5 py-16 md:grid-cols-2 md:py-24">
       <div>
@@ -60,28 +32,14 @@ function Contact() {
         </div>
       </div>
 
-      <form onSubmit={submit} className="rounded-2xl bg-secondary p-7 md:p-9" noValidate>
-        <h2 className="text-2xl">Request an appointment</h2>
-        <p className="mt-1 text-sm text-muted-foreground">All fields optional — we'll prepare a WhatsApp message for you.</p>
-        <div className="mt-6 grid gap-4">
-          <label className="text-sm">Your name<input name="name" maxLength={60} className={field} autoComplete="given-name" /></label>
-          <label className="text-sm">Service
-            <select name="service" className={field} defaultValue="">
-              <option value="">Not sure yet</option>
-              {allServices.map((s) => <option key={s}>{s}</option>)}
-            </select>
-          </label>
-          <div className="grid grid-cols-2 gap-4">
-            <label className="text-sm">Preferred date<input type="date" name="date" min={today} className={field} /></label>
-            <label className="text-sm">Preferred time<input type="time" name="time" className={field} /></label>
-          </div>
-          <label className="text-sm">Anything else?<textarea name="note" maxLength={300} rows={3} className={field} /></label>
-          {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
-          <button type="submit" className="btn-rose"><WhatsAppIcon /> Continue on WhatsApp</button>
-          <BookingNote />
-        </div>
-      </form>
+      <section className="rounded-2xl bg-secondary p-7 md:p-9">
+        <p className="eyebrow">Appointments</p>
+        <h2 className="mt-2 text-2xl">Tell us what you have in mind</h2>
+        <p className="mt-3 text-muted-foreground">Share your contact details, choose a service, and leave a preferred date and time. Your request stays pending until the studio confirms it.</p>
+        <Link to="/booking" className="btn-rose mt-6 w-full"><CalendarHeart className="h-4 w-4" /> Request an appointment</Link>
+        <p className="mt-5 text-center text-sm text-muted-foreground">Prefer a quick message?</p>
+        <a href={waLink()} target="_blank" rel="noopener noreferrer" className="btn-outline-rose mt-2 w-full"><WhatsAppIcon /> Book via WhatsApp</a>
+      </section>
     </section>
   );
 }
-

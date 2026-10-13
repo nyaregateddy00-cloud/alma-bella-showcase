@@ -1,9 +1,10 @@
 import { useState } from "react";
-import { ArrowRight } from "lucide-react";
-import { shareWhatsAppInquiry, waLink, type Item } from "@/lib/site";
+import { ArrowRight, CalendarHeart } from "lucide-react";
+import { Link } from "@tanstack/react-router";
+import { publicReferenceImageUrl, shareWhatsAppInquiry, waLink, type Item } from "@/lib/site";
 import { WhatsAppIcon } from "./Layout";
 
-export function ServiceCard({ item, cta = "Share Photo & Ask" }: { item: Item; cta?: string | undefined }) {
+export function ServiceCard({ item, cta = "Enquire on WhatsApp" }: { item: Item; cta?: string | undefined }) {
   return (
     <article className="group flex flex-col overflow-hidden rounded-xl bg-card shadow-sm ring-1 ring-border/60">
       <div className="aspect-[4/5] overflow-hidden">
@@ -14,7 +15,10 @@ export function ServiceCard({ item, cta = "Share Photo & Ask" }: { item: Item; c
         <h3 className="text-xl">{item.name}</h3>
         <p className="mt-1.5 flex-1 text-sm text-muted-foreground">{item.description}</p>
         <p className="mt-3 text-xs font-medium uppercase tracking-wider text-gold">{item.price ?? "Contact us for pricing"}</p>
-        <a href={waLink({ service: item.name })} onClick={(event) => { event.preventDefault(); void shareWhatsAppInquiry(item); }} className="btn-outline-rose mt-4 !py-2 text-sm">
+        <Link to="/booking" search={{ service: item.name }} className="btn-rose mt-4 !py-2 text-sm">
+          <CalendarHeart className="h-4 w-4" /> Book This Service
+        </Link>
+        <a href={waLink({ service: item.name, hairstyle: item.category === "Nails" ? undefined : item.name, referenceImageUrl: publicReferenceImageUrl(item.image) })} onClick={(event) => { event.preventDefault(); shareWhatsAppInquiry(item, { service: item.name }); }} className="btn-outline-rose mt-2 !py-2 text-sm">
           <WhatsAppIcon className="h-4 w-4" /> {cta}
         </a>
       </div>
@@ -31,7 +35,7 @@ export function FilteredGrid({ items, cta }: { items: Item[]; cta?: string }) {
       {cats.length > 2 && (
         <div className="mb-8 flex flex-wrap gap-2" role="group" aria-label="Filter by category">
           {cats.map((c) => (
-            <button key={c} onClick={() => setCat(c)} aria-pressed={cat === c}
+            <button type="button" key={c} onClick={() => setCat(c)} aria-pressed={cat === c}
               className={`rounded-full border px-4 py-1.5 text-sm transition-colors ${cat === c ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card hover:border-primary hover:text-primary"}`}>
               {c}
             </button>
@@ -47,7 +51,7 @@ export function FilteredGrid({ items, cta }: { items: Item[]; cta?: string }) {
 
 export function MiniCard({ item, href }: { item: Item; href?: string }) {
   return (
-    <a href={href ?? waLink({ service: item.name })} onClick={(event) => { if (!href) { event.preventDefault(); void shareWhatsAppInquiry(item); } }} target={href ? undefined : "_blank"} rel={href ? undefined : "noopener noreferrer"} className="group overflow-hidden rounded-xl bg-blush">
+    <a href={href ?? waLink({ service: item.name })} onClick={(event) => { if (!href) { event.preventDefault(); shareWhatsAppInquiry(item); } }} target={href ? undefined : "_blank"} rel={href ? undefined : "noopener noreferrer"} className="group overflow-hidden rounded-xl bg-blush">
       <img src={item.image} alt={item.name} loading="lazy" width={800} height={1008} className="aspect-[4/3] w-full object-cover object-top transition-transform duration-500 group-hover:scale-105" />
       <span className="flex items-center justify-between px-4 py-3 font-serif text-lg">
         {item.name} <ArrowRight className="h-4 w-4 text-primary" />
@@ -55,4 +59,3 @@ export function MiniCard({ item, href }: { item: Item; href?: string }) {
     </a>
   );
 }
-
