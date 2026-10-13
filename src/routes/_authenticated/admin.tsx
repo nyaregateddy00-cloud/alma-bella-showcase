@@ -1,7 +1,7 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
-import { Trash2, Upload, LogOut } from "lucide-react";
+import { Pencil, Trash2, Upload, LogOut } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { photosQuery, PHOTO_CATEGORIES } from "@/lib/photos";
 
@@ -59,6 +59,16 @@ function Admin() {
     qc.invalidateQueries({ queryKey: photosQuery.queryKey });
   }
 
+  async function edit(id: string, oldTitle: string, oldCat: string) {
+    const title = prompt("Style name", oldTitle)?.trim();
+    if (!title) return;
+    const category = prompt(`Category (${PHOTO_CATEGORIES.join(", ")})`, oldCat)?.trim() ?? oldCat;
+    if (!PHOTO_CATEGORIES.includes(category)) return setMsg("Category must match one in the list.");
+    const { error } = await supabase.from("gallery_photos").update({ title: title.slice(0, 80), category }).eq("id", id);
+    if (error) return setMsg(error.message);
+    qc.invalidateQueries({ queryKey: photosQuery.queryKey });
+  }
+
   async function remove(id: string, path: string) {
     if (!confirm("Delete this photo from the gallery?")) return;
     const { error } = await supabase.from("gallery_photos").delete().eq("id", id);
@@ -109,7 +119,10 @@ function Admin() {
             <img src={p.image} alt={p.name} loading="lazy" className="aspect-[4/5] w-full object-cover" />
             <figcaption className="flex items-start justify-between gap-2 p-3">
               <span><span className="block font-serif">{p.name}</span><span className="text-xs text-muted-foreground">{p.category}</span></span>
+              <span className="flex gap-3">
+              <button onClick={() => edit(p.id, p.name, p.category)} aria-label={`Edit ${p.name}`} className="text-primary"><Pencil className="h-4 w-4" /></button>
               <button onClick={() => remove(p.id, p.storagePath)} aria-label={`Delete ${p.name}`} className="text-destructive"><Trash2 className="h-4 w-4" /></button>
+              </span>
             </figcaption>
           </figure>
         ))}
