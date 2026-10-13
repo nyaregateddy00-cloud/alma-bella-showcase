@@ -1,5 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { photosQuery } from "@/lib/photos";
 import { X } from "lucide-react";
 import { gallery, images, waLink, type Item } from "@/lib/site";
 import { seo } from "@/lib/seo";
@@ -15,10 +17,12 @@ export const Route = createFileRoute("/hairstyles")({
 });
 
 function Gallery() {
-  const cats = ["All", ...Array.from(new Set(gallery.map((g) => g.category)))];
+  const uploaded = useQuery(photosQuery);
+  const all: Item[] = [...(uploaded.data ?? []), ...gallery];
+  const cats = ["All", ...Array.from(new Set(all.map((g) => g.category)))];
   const [cat, setCat] = useState("All");
   const [open, setOpen] = useState<Item | null>(null);
-  const shown = cat === "All" ? gallery : gallery.filter((g) => g.category === cat);
+  const shown = cat === "All" ? all : all.filter((g) => g.category === cat);
 
   return (
     <>
@@ -34,8 +38,8 @@ function Gallery() {
           ))}
         </div>
         <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
-          {shown.map((g) => (
-            <figure key={g.name} className="group overflow-hidden rounded-xl bg-card ring-1 ring-border/60">
+          {shown.map((g, i) => (
+            <figure key={`${g.name}-${i}`} className="group overflow-hidden rounded-xl bg-card ring-1 ring-border/60">
               <button onClick={() => setOpen(g)} className="block w-full overflow-hidden" aria-label={`View ${g.name} larger`}>
                 <img src={g.image} alt={g.description} loading="lazy" width={800} height={1008}
                   className="aspect-[4/5] w-full object-cover object-top transition-transform duration-500 group-hover:scale-105" />
@@ -47,7 +51,7 @@ function Gallery() {
             </figure>
           ))}
         </div>
-        <p className="mt-8 text-xs text-muted-foreground">Gallery images are style inspiration and not photos of specific Alma Bella clients.</p>
+        <p className="mt-8 text-xs text-muted-foreground">Photos marked as inspiration are example styles; studio-uploaded photos appear first.</p>
       </section>
 
       {open && (
