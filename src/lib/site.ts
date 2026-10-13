@@ -103,8 +103,10 @@ export const hairServices: Item[] = [
 
 export const gallery: Item[] = [
   { name: "Cornrows", category: "Cornrows", image: cornrows, description: "Feed-in cornrows with gold accents" },
+  { name: "Braided Bun Updo", category: "Cornrows", image: "/braided-bun-updo.jpeg", description: "Neat cornrows swept into a full braided bun" },
   { name: "Cornrow Ponytail", category: "Cornrows", image: hero, description: "Cornrows swept into a long braided ponytail" },
   { name: "Knotless Braids", category: "Knotless Braids", image: knotless, description: "Long, medium knotless braids" },
+  { name: "Long Knotless Braids", category: "Knotless Braids", image: "/long-knotless-braids.jpeg", description: "Long knotless braids with clean parts" },
   { name: "Boho Braids", category: "Boho Braids", image: boho, description: "Boho braids with curly strands" },
   { name: "Boho Braids with Copper Curls", category: "Boho Braids", image: "/boho-braids-copper.jpeg", description: "Boho braids finished with warm copper curls" },
   { name: "Box Braids", category: "Box Braids", image: box, description: "Box braids styled in a high bun" },
