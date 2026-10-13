@@ -114,6 +114,8 @@ export const gallery: Item[] = [
   { name: "Stitch Braids Ponytail", category: "Stitch Braids", image: "/stitch-braids-ponytail.jpeg", description: "Feed-in stitch braids swept into a long ponytail" },
   { name: "Crochet Curls", category: "Crochet Styles", image: crochet, description: "Spiral crochet curls" },
   { name: "Locs", category: "Dreadlocks", image: locs, description: "Retouched locs in an updo" },
+  { name: "Short Faux Locs Bob", category: "Dreadlocks", image: "/short-faux-locs-bob.jpeg", description: "Short faux locs styled in a bob with braided crown details" },
+  { name: "Locs in a Half-Up Top Knot", category: "Dreadlocks", image: "/locs-half-up-top-knot.jpeg", description: "Natural locs gathered into a half-up top knot" },
   { name: "Twist Out", category: "Twist Outs", image: twist, description: "Defined natural twist out" },
   { name: "Wig Installation", category: "Wig Installation", image: wig, description: "Body-wave lace wig install" },
   { name: "Tortoiseshell Nail Art", category: "Nails", image: "/nails-tortoiseshell.jpeg", description: "Glossy tortoiseshell tips with delicate gold accents" },
@@ -145,3 +147,4 @@ export const values = [
   "Neat, clean & comfortable salon",
   "Customer satisfaction",
 ];
+
