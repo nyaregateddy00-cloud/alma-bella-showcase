@@ -41,8 +41,8 @@ export type WhatsAppDetails = {
   note?: string;
 };
 
-/** Build a WhatsApp click-to-chat URL; the customer still taps Send in WhatsApp. */
-export function waLink(opts: WhatsAppDetails = {}) {
+/** Build the text body used for a WhatsApp click-to-chat enquiry. */
+function whatsappMessage(opts: WhatsAppDetails = {}) {
   const lines = ["Hello Alma Bella Hair Studio! 👋💕", ""];
   lines.push(opts.service || opts.hairstyle ? "I would like to enquire about booking an appointment." : "I would like to book an appointment.");
   if (opts.name) lines.push(`Name: ${opts.name}`);
@@ -57,34 +57,80 @@ export function waLink(opts: WhatsAppDetails = {}) {
   if (opts.alternativeTime) lines.push(`Alternative time: ${opts.alternativeTime}`);
   if (opts.note) lines.push(`Additional notes: ${opts.note}`);
   lines.push("", "Please let me know your availability and pricing. This is a request, not a confirmed appointment.", "", "Thank you! ❤️");
-  return `https://wa.me/${BUSINESS.whatsapp}?text=${encodeURIComponent(lines.join("\n"))}`;
+  return lines.join("\n");
+}
+
+/** Build a WhatsApp click-to-chat URL; the customer still taps Send in WhatsApp. */
+export function waLink(opts: WhatsAppDetails = {}) {
+  return `https://wa.me/${BUSINESS.whatsapp}?text=${encodeURIComponent(whatsappMessage(opts))}`;
 }
 
 export type Item = { name: string; category: string; image: string; description: string; price?: string };
 
-/** Only use permanent, publicly accessible Pexels links in WhatsApp messages. */
+/** Return a stable, public URL for a reference image when one is available. */
 export function publicReferenceImageUrl(image: string): string | undefined {
   try {
-    if (image.startsWith("/")) return new URL(image, BUSINESS.websiteUrl).href;
-    const url = new URL(image);
-    return url.protocol === "https:" && url.hostname === "images.pexels.com" ? url.href : undefined;
+    const base = typeof window === "undefined" ? BUSINESS.websiteUrl : window.location.origin;
+    const url = new URL(image, base);
+    const isPexels = url.hostname === "images.pexels.com";
+    const isSupabaseStorage = url.hostname.endsWith(".supabase.co") && url.pathname.includes("/storage/v1/object/");
+    return url.protocol === "https:" && (isPexels || isSupabaseStorage || url.origin === base) ? url.href : undefined;
   } catch {
     return undefined;
   }
 }
 
-/** Open a WhatsApp enquiry with the selected service/style and public image URL where available. */
-export function shareWhatsAppInquiry(item: Pick<Item, "name" | "image" | "category">, details: Omit<WhatsAppDetails, "referenceImageUrl"> = {}) {
+/** Share the actual reference image where device file sharing is supported; otherwise open a WhatsApp message with its image URL. */
+export async function shareWhatsAppInquiry(item: Pick<Item, "name" | "image" | "category">, details: Omit<WhatsAppDetails, "referenceImageUrl"> = {}) {
   const referenceImageUrl = publicReferenceImageUrl(item.image);
-  const note = [details.note, referenceImageUrl ? undefined : "I can attach the reference picture directly in this WhatsApp chat."].filter(Boolean).join("\n");
-  const url = waLink({
+  const fallbackNote = referenceImageUrl ? undefined : "I can attach the reference picture directly in this WhatsApp chat.";
+  const note = [details.note, fallbackNote].filter(Boolean).join("\n") || undefined;
+  const opts: WhatsAppDetails = {
     ...details,
     service: details.service ?? item.name,
     hairstyle: details.hairstyle ?? (item.category === "Nails" ? undefined : item.name),
     referenceImageUrl,
-    note: note || undefined,
-  });
-  window.open(url, "_blank", "noopener,noreferrer");
+    note,
+  };
+
+  const probe = new File(["image"], "reference.jpg", { type: "image/jpeg" });
+  const supportsFileShare = typeof navigator !== "undefined"
+    && typeof navigator.share === "function"
+    && typeof navigator.canShare === "function"
+    && navigator.canShare({ files: [probe] });
+
+  if (!supportsFileShare) {
+    window.open(waLink(opts), "_blank", "noopener,noreferrer");
+    return;
+  }
+
+  // Keep a fallback tab available because loading the image may fail due to network or browser restrictions.
+  const fallbackTab = window.open("about:blank", "_blank");
+  try {
+    const imageUrl = new URL(item.image, window.location.origin);
+    const response = await fetch(imageUrl.href);
+    if (!response.ok) throw new Error("Could not load the reference image.");
+    const blob = await response.blob();
+    if (!blob.type.startsWith("image/")) throw new Error("The reference URL did not return an image.");
+    const extension = blob.type.split("/")[1]?.replace("jpeg", "jpg").split("+")[0] || "jpg";
+    const file = new File([blob], `${item.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-reference.${extension}`, { type: blob.type });
+    if (!navigator.canShare({ files: [file] })) throw new Error("This image cannot be shared from this browser.");
+
+    const message = whatsappMessage({
+      ...opts,
+      referenceImageUrl: undefined,
+      note: [details.note, "Reference photo is attached."].filter(Boolean).join("\n") || undefined,
+    });
+    await navigator.share({ files: [file], title: `${item.name} reference`, text: message });
+    fallbackTab?.close();
+  } catch (error) {
+    if (error instanceof DOMException && error.name === "AbortError") {
+      fallbackTab?.close();
+      return;
+    }
+    if (fallbackTab) fallbackTab.location.href = waLink(opts);
+    else window.location.href = waLink(opts);
+  }
 }
 
 // Prices are intentionally omitted until verified by the studio.
