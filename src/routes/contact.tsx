@@ -20,7 +20,8 @@ const field = "mt-1.5 w-full rounded-lg border border-input bg-card px-3 py-2.5 
 
 function Contact() {
   const [error, setError] = useState("");
-  const today = new Date().toISOString().slice(0, 10);
+  const now = new Date();
+  const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
 
   function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();

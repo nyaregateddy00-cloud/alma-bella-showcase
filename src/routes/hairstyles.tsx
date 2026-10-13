@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { photosQuery } from "@/lib/photos";
 import { X } from "lucide-react";
@@ -23,6 +23,20 @@ function Gallery() {
   const [cat, setCat] = useState("All");
   const [open, setOpen] = useState<Item | null>(null);
   const shown = cat === "All" ? all : all.filter((g) => g.category === cat);
+
+  useEffect(() => {
+    if (!open) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setOpen(null);
+    };
+    window.addEventListener("keydown", closeOnEscape);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", closeOnEscape);
+    };
+  }, [open]);
 
   return (
     <>
@@ -55,17 +69,17 @@ function Gallery() {
       </section>
 
       {open && (
-        <div role="dialog" aria-modal="true" aria-label={open.name} className="fixed inset-0 z-[60] flex items-center justify-center bg-foreground/80 p-4" onClick={() => setOpen(null)}>
-          <div className="relative grid max-h-[90vh] max-w-4xl overflow-hidden rounded-2xl bg-card md:grid-cols-2" onClick={(e) => e.stopPropagation()}>
+        <div role="dialog" aria-modal="true" aria-labelledby="gallery-dialog-title" aria-describedby="gallery-dialog-description" className="fixed inset-0 z-[60] flex items-center justify-center bg-foreground/80 p-4" onClick={() => setOpen(null)}>
+          <div className="relative grid max-h-[90vh] max-w-4xl overflow-y-auto rounded-2xl bg-card md:grid-cols-2" onClick={(e) => e.stopPropagation()}>
             <img src={open.image} alt={open.description} className="max-h-[60vh] w-full object-cover object-top md:max-h-[90vh]" />
             <div className="flex flex-col justify-center gap-4 p-8">
               <p className="eyebrow">{open.category}</p>
-              <h2 className="text-3xl">{open.name}</h2>
-              <p className="text-muted-foreground">{open.description}. Contact us for pricing and availability.</p>
+              <h2 id="gallery-dialog-title" className="text-3xl">{open.name}</h2>
+              <p id="gallery-dialog-description" className="text-muted-foreground">{open.description}. Contact us for pricing and availability.</p>
               <a href={waLink({ service: open.name })} onClick={(event) => { event.preventDefault(); void shareWhatsAppInquiry(open); }} className="btn-rose"><WhatsAppIcon /> Share Photo & Ask</a>
               <BookingNote />
             </div>
-            <button onClick={() => setOpen(null)} autoFocus aria-label="Close" className="absolute right-3 top-3 rounded-full bg-card p-2 shadow"><X className="h-5 w-5" /></button>
+            <button type="button" onClick={() => setOpen(null)} autoFocus aria-label="Close image preview" className="absolute right-3 top-3 rounded-full bg-card p-2 shadow"><X className="h-5 w-5" /></button>
           </div>
         </div>
       )}

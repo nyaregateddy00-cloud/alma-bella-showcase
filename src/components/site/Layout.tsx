@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Menu, X, MapPin, Phone, CalendarHeart, Heart, Scissors, Star } from "lucide-react";
 import { BUSINESS, waLink } from "@/lib/site";
 
@@ -34,6 +34,16 @@ export function WhatsAppIcon({ className = "h-5 w-5" }: { className?: string }) 
 
 function Header() {
   const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    if (!open) return;
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setOpen(false);
+    };
+    window.addEventListener("keydown", closeOnEscape);
+    return () => window.removeEventListener("keydown", closeOnEscape);
+  }, [open]);
+
   return (
     <header className="sticky top-0 z-40 border-b border-border/60 bg-background/90 backdrop-blur">
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-6 px-5 py-3">
@@ -54,12 +64,12 @@ function Header() {
         <a href={waLink()} target="_blank" rel="noopener noreferrer" className="btn-rose hidden !py-2.5 text-sm sm:inline-flex">
           <CalendarHeart className="h-4 w-4" /> Book Appointment
         </a>
-        <button className="lg:hidden" aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open} onClick={() => setOpen(!open)}>
+        <button type="button" className="rounded-full p-2 text-foreground transition-colors hover:bg-secondary hover:text-primary lg:hidden" aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open} aria-controls="mobile-navigation" onClick={() => setOpen(!open)}>
           {open ? <X /> : <Menu />}
         </button>
       </div>
       {open && (
-        <nav className="border-t border-border bg-background px-5 pb-6 lg:hidden" aria-label="Mobile">
+        <nav id="mobile-navigation" className="border-t border-border bg-background px-5 pb-6 lg:hidden" aria-label="Mobile">
           {nav.map((n) => (
             <Link key={n.to} to={n.to} onClick={() => setOpen(false)} activeOptions={{ exact: n.to === "/" }}
               className="block border-b border-border/60 py-3 font-serif text-lg" activeProps={{ className: "text-primary" }}>
@@ -157,3 +167,4 @@ export function PageHero({ eyebrow, title, script, text, image }: { eyebrow: str
 export function BookingNote() {
   return <p className="text-xs text-muted-foreground">Booking opens WhatsApp. The studio will confirm availability and pricing with you there.</p>;
 }
+

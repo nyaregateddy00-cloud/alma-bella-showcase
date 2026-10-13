@@ -89,7 +89,7 @@ export async function shareWhatsAppInquiry(item: Pick<Item, "name" | "image">, d
     window.alert("Your browser could not share the photo automatically. You can still send your inquiry and attach the photo in WhatsApp.");
   }
 
-  const chat = waLink({ service: item.name });
+  const chat = waLink({ service: item.name, ...details });
   if (fallbackTab) fallbackTab.location.href = chat;
   else window.location.href = chat;
 }

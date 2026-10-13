@@ -27,7 +27,7 @@ function Home() {
     <>
       {/* Hero */}
       <section className="relative overflow-hidden">
-        <img src={images.hero} alt="Woman with cornrows styled into a long braided ponytail" width={1600} height={1008}
+        <img src={images.hero} alt="Woman with cornrows styled into a long braided ponytail" width={1600} height={1008} fetchPriority="high" decoding="async"
           className="absolute inset-0 h-full w-full object-cover object-[70%_center]" />
         <div className="absolute inset-0 bg-gradient-to-r from-background via-background/85 to-background/0 md:via-background/70" />
         <div className="relative mx-auto max-w-7xl px-5 py-20 md:py-32">
