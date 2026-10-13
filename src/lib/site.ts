@@ -3,13 +3,13 @@ const knotless = "https://images.pexels.com/photos/16089266/pexels-photo-1608926
 const cornrows = "https://images.pexels.com/photos/11269003/pexels-photo-11269003.jpeg?auto=compress&cs=tinysrgb&w=1400";
 const nails = "https://images.pexels.com/photos/6830805/pexels-photo-6830805.jpeg?auto=compress&cs=tinysrgb&w=1400";
 const boho = "https://images.pexels.com/photos/17463802/pexels-photo-17463802.jpeg?auto=compress&cs=tinysrgb&w=1400";
-const stitch = "https://images.pexels.com/photos/34221950/pexels-photo-34221950.jpeg?auto=compress&cs=tinysrgb&w=1400";
+const stitch = "https://images.pexels.com/photos/36742665/pexels-photo-36742665.jpeg?auto=compress&cs=tinysrgb&w=1400";
 const kids = "https://images.pexels.com/photos/32437465/pexels-photo-32437465.jpeg?auto=compress&cs=tinysrgb&w=1400";
 const locs = "https://images.pexels.com/photos/9522866/pexels-photo-9522866.jpeg?auto=compress&cs=tinysrgb&w=1400";
-const box = "https://images.pexels.com/photos/34221950/pexels-photo-34221950.jpeg?auto=compress&cs=tinysrgb&w=1400";
+const box = "https://images.pexels.com/photos/10398045/pexels-photo-10398045.jpeg?auto=compress&cs=tinysrgb&w=1400";
 const twist = "https://images.pexels.com/photos/36868177/pexels-photo-36868177.jpeg?auto=compress&cs=tinysrgb&w=1400";
 const wig = "https://images.pexels.com/photos/6923414/pexels-photo-6923414.jpeg?auto=compress&cs=tinysrgb&w=1400";
-const crochet = "https://images.pexels.com/photos/9522866/pexels-photo-9522866.jpeg?auto=compress&cs=tinysrgb&w=1400";
+const crochet = "https://images.pexels.com/photos/9928070/pexels-photo-9928070.jpeg?auto=compress&cs=tinysrgb&w=1400";
 
 export const images = { hero, knotless, cornrows, nails, boho, stitch, kids, locs, box, twist, wig, crochet };
 
