@@ -8,7 +8,7 @@ const kids = "https://images.pexels.com/photos/32437465/pexels-photo-32437465.jp
 const locs = "https://images.pexels.com/photos/9522866/pexels-photo-9522866.jpeg?auto=compress&cs=tinysrgb&w=1400";
 const box = "https://images.pexels.com/photos/10398045/pexels-photo-10398045.jpeg?auto=compress&cs=tinysrgb&w=1400";
 const twist = "https://images.pexels.com/photos/36868177/pexels-photo-36868177.jpeg?auto=compress&cs=tinysrgb&w=1400";
-const wig = "https://images.pexels.com/photos/6923414/pexels-photo-6923414.jpeg?auto=compress&cs=tinysrgb&w=1400";
+const wig = "/wig-install-sleek-side-part.jpeg";
 const crochet = "https://images.pexels.com/photos/9928070/pexels-photo-9928070.jpeg?auto=compress&cs=tinysrgb&w=1400";
 
 export const images = { hero, knotless, cornrows, nails, boho, stitch, kids, locs, box, twist, wig, crochet };
@@ -119,6 +119,8 @@ export const gallery: Item[] = [
   { name: "Short Mini Twists", category: "Natural Hair", image: "/short-mini-twists.jpeg", description: "Short, defined mini twists with softly curled ends" },
   { name: "Twist Out", category: "Twist Outs", image: twist, description: "Defined natural twist out" },
   { name: "Wig Installation", category: "Wig Installation", image: wig, description: "Body-wave lace wig install" },
+  { name: "Sleek Side-Part Wig Install", category: "Wig Installation", image: "/wig-install-sleek-side-part.jpeg", description: "Sleek straight wig with a polished side part" },
+  { name: "Curly Frontal Wig Install", category: "Wig Installation", image: "/wig-install-curly-frontal.jpeg", description: "Voluminous curls with a laid frontal" },
   { name: "Tortoiseshell Nail Art", category: "Nails", image: "/nails-tortoiseshell.jpeg", description: "Glossy tortoiseshell tips with delicate gold accents" },
   { name: "Green French Tips", category: "Nails", image: "/nails-french-green.jpeg", description: "Soft nude nails finished with deep green French tips" },
   { name: "Brown French Tips", category: "Nails", image: "/nails-french-brown.jpeg", description: "Warm brown and crisp white French tip design" },
