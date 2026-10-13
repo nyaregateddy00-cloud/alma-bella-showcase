@@ -20,6 +20,8 @@ describe("booking preferences", () => {
 describe("WhatsApp hairstyle references", () => {
   it("only shares publicly reachable Pexels reference images", () => {
     expect(publicReferenceImageUrl("https://images.pexels.com/photos/123/photo.jpeg")).toBe("https://images.pexels.com/photos/123/photo.jpeg");
+    expect(publicReferenceImageUrl("/knotless-braids.jpeg")).toBe("https://alma-bella-showcase.lovable.app/knotless-braids.jpeg");
+    expect(publicReferenceImageUrl("/cornrows.jpeg")).toBe("https://alma-bella-showcase.lovable.app/cornrows.jpeg");
     expect(publicReferenceImageUrl("https://example.com/photo.jpg")).toBeUndefined();
     expect(publicReferenceImageUrl("/private/signed/photo.jpg")).toBeUndefined();
   });

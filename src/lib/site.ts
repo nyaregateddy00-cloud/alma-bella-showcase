@@ -1,6 +1,6 @@
 const hero = "https://images.pexels.com/photos/15576674/pexels-photo-15576674.jpeg?auto=compress&cs=tinysrgb&w=1600";
-const knotless = "https://images.pexels.com/photos/16089266/pexels-photo-16089266.jpeg?auto=compress&cs=tinysrgb&w=1400";
-const cornrows = "https://images.pexels.com/photos/11269003/pexels-photo-11269003.jpeg?auto=compress&cs=tinysrgb&w=1400";
+const knotless = "/knotless-braids.jpeg";
+const cornrows = "/cornrows.jpeg";
 const nails = "https://images.pexels.com/photos/6830805/pexels-photo-6830805.jpeg?auto=compress&cs=tinysrgb&w=1400";
 const boho = "https://images.pexels.com/photos/17463802/pexels-photo-17463802.jpeg?auto=compress&cs=tinysrgb&w=1400";
 const stitch = "https://images.pexels.com/photos/36742665/pexels-photo-36742665.jpeg?auto=compress&cs=tinysrgb&w=1400";
@@ -15,6 +15,7 @@ export const images = { hero, knotless, cornrows, nails, boho, stitch, kids, loc
 
 export const BUSINESS = {
   name: "Alma Bella Hair Studio",
+  websiteUrl: "https://alma-bella-showcase.lovable.app",
   location: "Juja, near the Jomo Kenyatta University of Agriculture and Technology Main Gate",
   phoneDisplay: "0796 948 495",
   phoneTel: "+254796948495",
@@ -64,6 +65,7 @@ export type Item = { name: string; category: string; image: string; description:
 /** Only use permanent, publicly accessible Pexels links in WhatsApp messages. */
 export function publicReferenceImageUrl(image: string): string | undefined {
   try {
+    if (image.startsWith("/")) return new URL(image, BUSINESS.websiteUrl).href;
     const url = new URL(image);
     return url.protocol === "https:" && url.hostname === "images.pexels.com" ? url.href : undefined;
   } catch {
