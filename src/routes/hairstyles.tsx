@@ -10,8 +10,8 @@ import { PageHero, WhatsAppIcon, BookingNote } from "@/components/site/Layout";
 
 export const Route = createFileRoute("/hairstyles")({
   head: () => seo(
-    "Hairstyle Gallery — Braids, Cornrows & Locs | Alma Bella Juja",
-    "Browse knotless braids, cornrows, boho braids, stitch braids, crochet, locs and wig styles. Book any style on WhatsApp.",
+    "Beauty Gallery — Braids, Nail Art & More | Alma Bella Juja",
+    "Browse braids, cornrows, boho braids, stitch braids, nail art and more. Book a style or beauty service on WhatsApp.",
     "/hairstyles",
   ),
   component: Gallery,
@@ -41,10 +41,10 @@ function Gallery() {
 
   return (
     <>
-      <PageHero eyebrow="Hairstyle gallery" title="Find your style." script="Wear it proudly." image={images.boho}
-        text="Inspiration for your next appointment. Tap any style to view it larger and book it on WhatsApp." />
+      <PageHero eyebrow="Hair & nail gallery" title="Find your style." script="Wear it proudly." image={images.boho}
+        text="Inspiration for your next appointment. Browse hairstyles and nail designs, then tap a photo to view it larger and enquire on WhatsApp." />
       <section className="mx-auto max-w-7xl px-5 pt-12">
-        <div className="mb-8 flex flex-wrap gap-2" role="group" aria-label="Filter hairstyles">
+        <div className="mb-8 flex flex-wrap gap-2" role="group" aria-label="Filter gallery photos">
           {cats.map((c) => (
             <button key={c} onClick={() => setCat(c)} aria-pressed={cat === c}
               className={`rounded-full border px-4 py-1.5 text-sm transition-colors ${cat === c ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card hover:border-primary hover:text-primary"}`}>

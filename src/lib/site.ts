@@ -1,7 +1,7 @@
 const hero = "https://images.pexels.com/photos/15576674/pexels-photo-15576674.jpeg?auto=compress&cs=tinysrgb&w=1600";
 const knotless = "/knotless-braids.jpeg";
 const cornrows = "/cornrows.jpeg";
-const nails = "https://images.pexels.com/photos/6830805/pexels-photo-6830805.jpeg?auto=compress&cs=tinysrgb&w=1400";
+const nails = "/nails-tortoiseshell.jpeg";
 const boho = "/boho-braids.jpeg";
 const stitch = "/stitch-braids.jpeg";
 const kids = "https://images.pexels.com/photos/32437465/pexels-photo-32437465.jpeg?auto=compress&cs=tinysrgb&w=1400";
@@ -116,6 +116,11 @@ export const gallery: Item[] = [
   { name: "Locs", category: "Dreadlocks", image: locs, description: "Retouched locs in an updo" },
   { name: "Twist Out", category: "Twist Outs", image: twist, description: "Defined natural twist out" },
   { name: "Wig Installation", category: "Wig Installation", image: wig, description: "Body-wave lace wig install" },
+  { name: "Tortoiseshell Nail Art", category: "Nails", image: "/nails-tortoiseshell.jpeg", description: "Glossy tortoiseshell tips with delicate gold accents" },
+  { name: "Green French Tips", category: "Nails", image: "/nails-french-green.jpeg", description: "Soft nude nails finished with deep green French tips" },
+  { name: "Brown French Tips", category: "Nails", image: "/nails-french-brown.jpeg", description: "Warm brown and crisp white French tip design" },
+  { name: "French Tip Pedicure", category: "Nails", image: "/nails-pedicure.jpeg", description: "Blush pink pedicure with clean white French tips" },
+  { name: "Nude and Gold Nail Art", category: "Nails", image: "/nails-nude-gold.jpeg", description: "Glossy nude nails with gold accents and patterned details" },
 ];
 
 export const kidsStyles: Item[] = [
