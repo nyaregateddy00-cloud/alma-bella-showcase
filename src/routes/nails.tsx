@@ -7,7 +7,7 @@ import { ServiceCard } from "@/components/site/ServiceGrid";
 export const Route = createFileRoute("/nails")({
   head: () => seo(
     "Nail Services in Juja — Gel, Acrylics & Nail Art | Alma Bella",
-    "Manicure, pedicure, gel application, tips, acrylics, builder gel and nail art near JKUAT Gate A, Juja.",
+    "Manicure, pedicure, gel application, tips, acrylics, builder gel and nail art next to the JKUAT Main Gate, Juja.",
     "/nails",
   ),
   component: () => (
@@ -23,3 +23,4 @@ export const Route = createFileRoute("/nails")({
     </>
   ),
 });
+

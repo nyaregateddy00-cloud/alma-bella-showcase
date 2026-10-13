@@ -7,7 +7,7 @@ import { WhatsAppIcon } from "@/components/site/Layout";
 export const Route = createFileRoute("/about")({
   head: () => seo(
     "About Alma Bella Hair Studio — Hair & Beauty in Juja",
-    "A welcoming hair and beauty studio in Juja, near JKUAT Gate A, focused on professional braiding, care and customer satisfaction.",
+    "A welcoming hair and beauty studio in Juja, next to the JKUAT Main Gate, focused on professional braiding, care and customer satisfaction.",
     "/about",
   ),
   component: About,
@@ -24,7 +24,7 @@ function About() {
         <p className="eyebrow">About Alma Bella</p>
         <h1 className="mt-3 text-4xl font-semibold md:text-5xl">The beauty of your hair <span className="text-primary">is care.</span></h1>
         <p className="mt-6 text-lg text-muted-foreground">
-          Alma Bella Hair Studio is a hair and beauty studio in Juja, just near JKUAT Gate A. We focus on professional braiding,
+          Alma Bella Hair Studio is a hair and beauty studio in Juja, next to the JKUAT Main Gate. We focus on professional braiding,
           neat styling and beauty services — delivered in a clean, comfortable space where every client feels welcome.
         </p>
         <p className="mt-4 text-muted-foreground">
@@ -40,3 +40,4 @@ function About() {
     </section>
   );
 }
+

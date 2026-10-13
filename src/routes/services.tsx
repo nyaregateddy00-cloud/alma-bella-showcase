@@ -7,7 +7,7 @@ import { FilteredGrid } from "@/components/site/ServiceGrid";
 export const Route = createFileRoute("/services")({
   head: () => seo(
     "Hair Services in Juja — Knotless, Box Braids & More | Alma Bella",
-    "Cornrows, knotless braids, boho and box braids, crochet, stitch braids, locs retouch, twist outs and wig installation near JKUAT Gate A.",
+    "Cornrows, knotless braids, boho and box braids, crochet, stitch braids, locs retouch, twist outs and wig installation next to the JKUAT Main Gate, Juja.",
     "/services",
   ),
   component: () => (
@@ -21,3 +21,4 @@ export const Route = createFileRoute("/services")({
     </>
   ),
 });
+

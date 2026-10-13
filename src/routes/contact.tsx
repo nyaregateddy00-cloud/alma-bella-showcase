@@ -8,7 +8,7 @@ import { WhatsAppIcon, BookingNote } from "@/components/site/Layout";
 export const Route = createFileRoute("/contact")({
   head: () => seo(
     "Contact & Book — Alma Bella Hair Studio, Juja",
-    "Call 0796 948 495 or book on WhatsApp. Alma Bella Hair Studio is in Juja, near JKUAT Gate A.",
+    "Call 0796 948 495 or book on WhatsApp. Alma Bella Hair Studio is in Juja, next to the JKUAT Main Gate.",
     "/contact",
   ),
   component: Contact,

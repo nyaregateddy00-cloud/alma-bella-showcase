@@ -7,8 +7,8 @@ import { WhatsAppIcon, BookingNote } from "@/components/site/Layout";
 
 export const Route = createFileRoute("/")({
   head: () => seo(
-    "Alma Bella Hair Studio | Braids & Hair Salon in Juja, near JKUAT",
-    "Expert braiding, knotless braids, cornrows, kids' styles and nail services in Juja, near JKUAT Gate A. Book easily on WhatsApp.",
+    "Alma Bella Hair Studio | Braids & Hair Salon in Juja, near JKUAT Main Gate",
+    "Expert braiding, knotless braids, cornrows, kids' styles and nail services in Juja, next to the JKUAT Main Gate. Book easily on WhatsApp.",
     "/",
   ),
   component: Home,
@@ -36,7 +36,7 @@ function Home() {
             <h1 className="mt-5 text-5xl font-bold leading-none text-primary md:text-7xl">Beautiful Hair.</h1>
             <p className="script mt-1 text-6xl leading-tight text-foreground md:text-8xl">Beautiful You.</p>
             <p className="mt-6 max-w-md text-lg text-foreground/85">
-              Expert braiding and beauty services in Juja, near JKUAT Gate A. Look good, feel good, be you.
+              Expert braiding and beauty services in Juja, next to the JKUAT Main Gate. Look good, feel good, be you.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link to="/hairstyles" className="btn-rose">Explore Hairstyles <ArrowRight className="h-4 w-4" /></Link>
@@ -123,7 +123,7 @@ function Home() {
           <div>
             <p className="eyebrow">Ready for a new look?</p>
             <h2 className="mt-2 text-3xl md:text-4xl">Book your appointment today</h2>
-            <p className="mt-3 text-muted-foreground">Quality styles. Friendly service. Convenient location in Juja, near JKUAT Gate A.</p>
+            <p className="mt-3 text-muted-foreground">Quality styles. Friendly service. Convenient location in Juja, next to the JKUAT Main Gate.</p>
             <div className="mt-3"><BookingNote /></div>
           </div>
           <div className="flex flex-wrap gap-3">
@@ -135,3 +135,4 @@ function Home() {
     </>
   );
 }
+

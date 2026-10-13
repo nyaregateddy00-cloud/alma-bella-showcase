@@ -15,15 +15,15 @@ export const images = { hero, knotless, cornrows, nails, boho, stitch, kids, loc
 
 export const BUSINESS = {
   name: "Alma Bella Hair Studio",
-  location: "Juja, near JKUAT Gate A",
+  location: "Juja, near the Jomo Kenyatta University of Agriculture and Technology Main Gate",
   phoneDisplay: "0796 948 495",
   phoneTel: "+254796948495",
   whatsapp: "254796948495",
   tiktok: "alma Bella hair studio",
   tiktokUrl: "https://www.tiktok.com/search?q=alma%20bella%20hair%20studio",
   directionsUrl:
-    "https://www.google.com/maps/search/?api=1&query=" +
-    encodeURIComponent("Alma Bella Hair Studio near JKUAT Gate A, Juja, Kenya"),
+    "https://www.google.com/maps/dir/?api=1&destination=" +
+    encodeURIComponent("Alma Bella Hair Studio, near Jomo Kenyatta University of Agriculture and Technology Main Gate, Juja, Kenya"),
 };
 
 /** Build an official WhatsApp click-to-chat URL with a prefilled booking message. */

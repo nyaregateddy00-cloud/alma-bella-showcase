@@ -80,7 +80,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "Alma Bella Hair Studio — Juja" },
-      { name: "description", content: "Hair braiding and beauty studio in Juja, near JKUAT Gate A." },
+      { name: "description", content: "Hair braiding and beauty studio in Juja, next to the JKUAT Main Gate." },
       { property: "og:site_name", content: "Alma Bella Hair Studio" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -131,3 +131,4 @@ function RootComponent() {
     </QueryClientProvider>
   );
 }
+
