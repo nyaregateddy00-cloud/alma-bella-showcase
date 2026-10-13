@@ -2,7 +2,7 @@ const hero = "https://images.pexels.com/photos/15576674/pexels-photo-15576674.jp
 const knotless = "/knotless-braids.jpeg";
 const cornrows = "/cornrows.jpeg";
 const nails = "https://images.pexels.com/photos/6830805/pexels-photo-6830805.jpeg?auto=compress&cs=tinysrgb&w=1400";
-const boho = "https://images.pexels.com/photos/17463802/pexels-photo-17463802.jpeg?auto=compress&cs=tinysrgb&w=1400";
+const boho = "/boho-braids.jpeg";
 const stitch = "https://images.pexels.com/photos/36742665/pexels-photo-36742665.jpeg?auto=compress&cs=tinysrgb&w=1400";
 const kids = "https://images.pexels.com/photos/32437465/pexels-photo-32437465.jpeg?auto=compress&cs=tinysrgb&w=1400";
 const locs = "https://images.pexels.com/photos/9522866/pexels-photo-9522866.jpeg?auto=compress&cs=tinysrgb&w=1400";
@@ -106,6 +106,7 @@ export const gallery: Item[] = [
   { name: "Cornrow Ponytail", category: "Cornrows", image: hero, description: "Cornrows swept into a long braided ponytail" },
   { name: "Knotless Braids", category: "Knotless Braids", image: knotless, description: "Long, medium knotless braids" },
   { name: "Boho Braids", category: "Boho Braids", image: boho, description: "Boho braids with curly strands" },
+  { name: "Boho Braids with Copper Curls", category: "Boho Braids", image: "/boho-braids-copper.jpeg", description: "Boho braids finished with warm copper curls" },
   { name: "Box Braids", category: "Box Braids", image: box, description: "Box braids styled in a high bun" },
   { name: "Stitch Braids", category: "Stitch Braids", image: stitch, description: "Zig-zag stitch braids" },
   { name: "Crochet Curls", category: "Crochet Styles", image: crochet, description: "Spiral crochet curls" },

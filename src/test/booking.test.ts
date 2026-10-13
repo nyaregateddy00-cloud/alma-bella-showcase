@@ -22,6 +22,8 @@ describe("WhatsApp hairstyle references", () => {
     expect(publicReferenceImageUrl("https://images.pexels.com/photos/123/photo.jpeg")).toBe("https://images.pexels.com/photos/123/photo.jpeg");
     expect(publicReferenceImageUrl("/knotless-braids.jpeg")).toBe("https://alma-bella-showcase.lovable.app/knotless-braids.jpeg");
     expect(publicReferenceImageUrl("/cornrows.jpeg")).toBe("https://alma-bella-showcase.lovable.app/cornrows.jpeg");
+    expect(publicReferenceImageUrl("/boho-braids.jpeg")).toBe("https://alma-bella-showcase.lovable.app/boho-braids.jpeg");
+    expect(publicReferenceImageUrl("/boho-braids-copper.jpeg")).toBe("https://alma-bella-showcase.lovable.app/boho-braids-copper.jpeg");
     expect(publicReferenceImageUrl("https://example.com/photo.jpg")).toBeUndefined();
     expect(publicReferenceImageUrl("/private/signed/photo.jpg")).toBeUndefined();
   });
