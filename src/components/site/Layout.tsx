@@ -118,7 +118,7 @@ function Footer() {
             <span className="flex items-center gap-1.5"><Heart className="h-3.5 w-3.5 text-primary" />All Beauties</span>
             <span className="flex items-center gap-1.5"><Star className="h-3.5 w-3.5 text-primary" />All Welcome</span>
           </span>
-          <span>© {new Date().getFullYear()} Alma Bella Hair Studio · <Link to="/admin" className="hover:text-primary">Studio login</Link></span>
+          <span>© {new Date().getFullYear()} Alma Bella Hair Studio</span>
         </div>
       </div>
     </footer>
