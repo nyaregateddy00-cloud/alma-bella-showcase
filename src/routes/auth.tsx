@@ -49,7 +49,7 @@ function AuthPage() {
     <section className="mx-auto max-w-md px-5 py-20">
       <p className="eyebrow">Studio area</p>
       <h1 className="mt-2 text-4xl">{mode === "in" ? "Sign in" : "Create account"}</h1>
-      <p className="mt-2 text-sm text-muted-foreground">For Alma Bella staff to manage gallery photos.</p>
+      <p className="mt-2 text-sm text-muted-foreground">Only for the studio admin. Visitors don&apos;t need to sign in to use the website.</p>
       <button onClick={google} className="btn-outline-rose mt-8 w-full">Continue with Google</button>
       <form onSubmit={submit} className="mt-6 grid gap-4" noValidate>
         <label className="text-sm">Email<input name="email" type="email" autoComplete="email" className={field} /></label>
