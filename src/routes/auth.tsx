@@ -16,9 +16,34 @@ function AuthPage() {
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    supabase.auth.getUser().then(({ data }) => { if (data.user) navigate({ to: "/admin" }); });
-    const { data: sub } = supabase.auth.onAuthStateChange((e) => { if (e === "SIGNED_IN") navigate({ to: "/admin" }); });
-    return () => sub.subscription.unsubscribe();
+    let active = true;
+    const autoLoginKey = "alma-bella-admin-google-auto-login";
+
+    void supabase.auth.getUser().then(({ data }) => {
+      if (!active) return;
+      if (data.user) {
+        sessionStorage.removeItem(autoLoginKey);
+        navigate({ to: "/admin" });
+        return;
+      }
+      // Start Google sign-in automatically once. If OAuth returns an error,
+      // the marker prevents a redirect loop and leaves the manual controls usable.
+      if (!sessionStorage.getItem(autoLoginKey)) {
+        sessionStorage.setItem(autoLoginKey, "started");
+        void google(true);
+      }
+    });
+
+    const { data: sub } = supabase.auth.onAuthStateChange((e) => {
+      if (e === "SIGNED_IN") {
+        sessionStorage.removeItem(autoLoginKey);
+        navigate({ to: "/admin" });
+      }
+    });
+    return () => {
+      active = false;
+      sub.subscription.unsubscribe();
+    };
   }, [navigate]);
 
   async function submit(e: FormEvent<HTMLFormElement>) {
@@ -39,9 +64,11 @@ function AuthPage() {
     }
   }
 
-  async function google() {
+  async function google(automatic = false) {
     const r = await lovable.auth.signInWithOAuth("google", { redirect_uri: window.location.origin + "/auth" });
-    if (r.error) setMsg(r.error.message);
+    if (r.error) {
+      setMsg(automatic ? "Automatic Google sign-in could not start. Use the Google button below to retry." : r.error.message);
+    }
   }
 
   return (
