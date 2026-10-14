@@ -28,17 +28,17 @@ export const BUSINESS = {
 };
 
 export type WhatsAppDetails = {
-  service?: string;
-  hairstyle?: string;
-  referenceImageUrl?: string;
-  name?: string;
-  phone?: string;
-  email?: string;
-  date?: string;
-  time?: string;
-  alternativeDate?: string;
-  alternativeTime?: string;
-  note?: string;
+  service?: string | undefined;
+  hairstyle?: string | undefined;
+  referenceImageUrl?: string | undefined;
+  name?: string | undefined;
+  phone?: string | undefined;
+  email?: string | undefined;
+  date?: string | undefined;
+  time?: string | undefined;
+  alternativeDate?: string | undefined;
+  alternativeTime?: string | undefined;
+  note?: string | undefined;
 };
 
 /** Build the text body used for a WhatsApp click-to-chat enquiry. */

@@ -13,12 +13,12 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as BookingRouteImport } from './routes/booking'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as HairstylesRouteImport } from './routes/hairstyles'
 import { Route as KidsRouteImport } from './routes/kids'
 import { Route as NailsRouteImport } from './routes/nails'
 import { Route as ServicesRouteImport } from './routes/services'
-import { Route as BookingRouteImport } from './routes/booking'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 
 const IndexRoute = IndexRouteImport.update({
@@ -38,6 +38,11 @@ const AboutRoute = AboutRouteImport.update({
 const AuthRoute = AuthRouteImport.update({
   id: '/auth',
   path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BookingRoute = BookingRouteImport.update({
+  id: '/booking',
+  path: '/booking',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ContactRoute = ContactRouteImport.update({
@@ -65,11 +70,6 @@ const ServicesRoute = ServicesRouteImport.update({
   path: '/services',
   getParentRoute: () => rootRouteImport,
 } as any)
-const BookingRoute = BookingRouteImport.update({
-  id: '/booking',
-  path: '/booking',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
   id: '/admin',
   path: '/admin',
@@ -80,24 +80,24 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/auth': typeof AuthRoute
+  '/booking': typeof BookingRoute
   '/contact': typeof ContactRoute
   '/hairstyles': typeof HairstylesRoute
   '/kids': typeof KidsRoute
   '/nails': typeof NailsRoute
   '/services': typeof ServicesRoute
-  '/booking': typeof BookingRoute
   '/admin': typeof AuthenticatedAdminRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/auth': typeof AuthRoute
+  '/booking': typeof BookingRoute
   '/contact': typeof ContactRoute
   '/hairstyles': typeof HairstylesRoute
   '/kids': typeof KidsRoute
   '/nails': typeof NailsRoute
   '/services': typeof ServicesRoute
-  '/booking': typeof BookingRoute
   '/admin': typeof AuthenticatedAdminRoute
 }
 export interface FileRoutesById {
@@ -106,12 +106,12 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/about': typeof AboutRoute
   '/auth': typeof AuthRoute
+  '/booking': typeof BookingRoute
   '/contact': typeof ContactRoute
   '/hairstyles': typeof HairstylesRoute
   '/kids': typeof KidsRoute
   '/nails': typeof NailsRoute
   '/services': typeof ServicesRoute
-  '/booking': typeof BookingRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
 }
 export interface FileRouteTypes {
@@ -120,24 +120,24 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/auth'
+    | '/booking'
     | '/contact'
     | '/hairstyles'
     | '/kids'
     | '/nails'
     | '/services'
-    | '/booking'
     | '/admin'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/about'
     | '/auth'
+    | '/booking'
     | '/contact'
     | '/hairstyles'
     | '/kids'
     | '/nails'
     | '/services'
-    | '/booking'
     | '/admin'
   id:
     | '__root__'
@@ -145,6 +145,7 @@ export interface FileRouteTypes {
     | '/_authenticated'
     | '/about'
     | '/auth'
+    | '/booking'
     | '/contact'
     | '/hairstyles'
     | '/kids'
@@ -158,12 +159,12 @@ export interface RootRouteChildren {
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AboutRoute: typeof AboutRoute
   AuthRoute: typeof AuthRoute
+  BookingRoute: typeof BookingRoute
   ContactRoute: typeof ContactRoute
   HairstylesRoute: typeof HairstylesRoute
   KidsRoute: typeof KidsRoute
   NailsRoute: typeof NailsRoute
   ServicesRoute: typeof ServicesRoute
-  BookingRoute: typeof BookingRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -194,6 +195,13 @@ declare module '@tanstack/react-router' {
       path: '/auth'
       fullPath: '/auth'
       preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/booking': {
+      id: '/booking'
+      path: '/booking'
+      fullPath: '/booking'
+      preLoaderRoute: typeof BookingRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/contact': {
@@ -231,13 +239,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ServicesRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/booking': {
-      id: '/booking'
-      path: '/booking'
-      fullPath: '/booking'
-      preLoaderRoute: typeof BookingRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/_authenticated/admin': {
       id: '/_authenticated/admin'
       path: '/admin'
@@ -264,12 +265,12 @@ const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AboutRoute: AboutRoute,
   AuthRoute: AuthRoute,
+  BookingRoute: BookingRoute,
   ContactRoute: ContactRoute,
   HairstylesRoute: HairstylesRoute,
   KidsRoute: KidsRoute,
   NailsRoute: NailsRoute,
   ServicesRoute: ServicesRoute,
-  BookingRoute: BookingRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
