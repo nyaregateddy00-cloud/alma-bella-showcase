@@ -1,7 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState, type FormEvent } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { lovable } from "@/integrations/lovable/index";
 
 export const Route = createFileRoute("/auth")({
   head: () => ({ meta: [{ title: "Studio sign in — Alma Bella" }, { name: "robots", content: "noindex" }] }),
@@ -26,10 +25,14 @@ function AuthPage() {
         navigate({ to: "/admin" });
         return;
       }
+      if (!sessionStorage.getItem(autoLoginKey)) {
+        sessionStorage.setItem(autoLoginKey, "started");
+        void google(true);
+      }
     });
 
-    const { data: sub } = supabase.auth.onAuthStateChange((e) => {
-      if (e === "SIGNED_IN") {
+    const { data: sub } = supabase.auth.onAuthStateChange((event) => {
+      if (event === "SIGNED_IN") {
         sessionStorage.removeItem(autoLoginKey);
         navigate({ to: "/admin" });
       }
@@ -58,13 +61,18 @@ function AuthPage() {
     }
   }
 
-  async function google() {
+  async function google(automatic = false) {
     setMsg("");
-    const result = await lovable.auth.signInWithOAuth("google", {
-      redirect_uri: window.location.origin + "/auth",
-      extraParams: { login_hint: "nyaregat@gmail.com", prompt: "select_account" },
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: "google",
+      options: {
+        redirectTo: window.location.origin + "/auth",
+        queryParams: { login_hint: "nyaregat@gmail.com", prompt: "select_account" },
+      },
     });
-    if (result.error) setMsg(result.error.message || "Google sign-in could not start. Please try again.");
+    if (error) {
+      setMsg(automatic ? "Automatic Google sign-in could not start. Check that Google is enabled in Supabase Auth, then use the button below to retry." : error.message);
+    }
   }
 
   return (
@@ -72,7 +80,7 @@ function AuthPage() {
       <p className="eyebrow">Studio area</p>
       <h1 className="mt-2 text-4xl">Studio admin sign in</h1>
       <p className="mt-2 text-sm text-muted-foreground">This area is for the studio admin only. Clients can browse services and photos without an account.</p>
-      <button type="button" onClick={() => void google()} className="btn-outline-rose mt-8 w-full">Continue with Google</button>
+      <button type="button" onClick={() => void google(false)} className="btn-outline-rose mt-8 w-full">Continue with Google</button>
       <form onSubmit={submit} className="mt-6 grid gap-4" noValidate>
         <label className="text-sm">Email<input name="email" type="email" autoComplete="email" className={field} /></label>
         <label className="text-sm">Password<input name="password" type="password" autoComplete="current-password" className={field} /></label>
