@@ -34,7 +34,7 @@ function Admin() {
   async function signOut() {
     await qc.cancelQueries(); qc.clear();
     await supabase.auth.signOut();
-    navigate({ to: "/auth", replace: true });
+    navigate({ to: "/", replace: true });
   }
 
   async function upload(e: FormEvent<HTMLFormElement>) {
