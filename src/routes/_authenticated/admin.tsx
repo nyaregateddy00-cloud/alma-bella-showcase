@@ -2,6 +2,7 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState, type FormEvent, type ReactNode } from "react";
 import { Pencil, Trash2, Upload, LogOut, CalendarDays, Clock3, Mail, Phone, Eye, ExternalLink, RotateCcw, BarChart3 } from "lucide-react";
+import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { supabase } from "@/integrations/supabase/client";
 import { photosQuery, PHOTO_CATEGORIES } from "@/lib/photos";
 import { appointmentRequestsQuery, type AppointmentStatus } from "@/lib/appointments";
@@ -17,11 +18,14 @@ export const Route = createFileRoute("/_authenticated/admin")({
 });
 
 const field = "mt-1.5 w-full rounded-lg border border-input bg-card px-3 py-2.5 focus:border-primary";
+type AnalyticsPeriod = 7 | 30 | 90;
+type AnalyticsEvent = { event_type: "page_view" | "whatsapp_click"; page_path: string; created_at: string };
 
 function Admin() {
   const { user } = Route.useRouteContext();
   const qc = useQueryClient();
   const navigate = useNavigate();
+  const [analyticsPeriod, setAnalyticsPeriod] = useState<AnalyticsPeriod>(30);
   const role = useQuery({
     queryKey: ["is-admin", user.id],
     queryFn: async () => {
@@ -34,10 +38,10 @@ function Admin() {
   const siteContent = useQuery({ ...siteContentOverridesQuery, enabled: role.data === true });
   const requests = useQuery({ ...appointmentRequestsQuery, enabled: role.data === true });
   const analytics = useQuery({
-    queryKey: ["site-analytics", "30-days"],
+    queryKey: ["site-analytics", analyticsPeriod],
     enabled: role.data === true,
     queryFn: async () => {
-      const since = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
+      const since = new Date(Date.now() - analyticsPeriod * 24 * 60 * 60 * 1000).toISOString();
       const { data, error } = await supabase.from("site_analytics")
         .select("event_type, page_path, created_at")
         .gte("created_at", since)
@@ -336,14 +340,28 @@ function Admin() {
       <section className="mt-16 border-t border-border pt-10" aria-labelledby="analytics-heading">
         <p className="eyebrow flex items-center gap-2"><BarChart3 className="h-4 w-4" />Private to studio admins</p>
         <h2 id="analytics-heading" className="mt-2 text-3xl">Website analytics</h2>
-        <p className="mt-2 text-sm text-muted-foreground">Activity from the last 30 days. Tracking stores page paths and WhatsApp clicks only—no names, email addresses or IP addresses.</p>
-        {analytics.isError && <p role="alert" className="mt-4 rounded-lg bg-secondary p-4 text-sm">Analytics are unavailable until migration 0006 is applied in the Supabase SQL Editor.</p>}
-        <div className="mt-6 grid gap-4 sm:grid-cols-3">
-          <Metric label="Page views · 30 days" value={analytics.data?.filter((event) => event.event_type === "page_view").length} icon={<Eye className="h-5 w-5" />} />
-          <Metric label="WhatsApp clicks · 30 days" value={analytics.data?.filter((event) => event.event_type === "whatsapp_click").length} icon={<Phone className="h-5 w-5" />} />
-          <Metric label="Appointment requests · 30 days" value={requests.data?.filter((request) => Date.now() - new Date(request.created_at).getTime() <= 30 * 24 * 60 * 60 * 1000).length} icon={<CalendarDays className="h-5 w-5" />} />
+        <p className="mt-2 text-sm text-muted-foreground">Track page views, WhatsApp clicks, and appointment requests. Only page paths and event times are stored—no names, email addresses or IP addresses.</p>
+        <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
+          <label className="text-sm font-medium">Date range
+            <select value={analyticsPeriod} onChange={(event) => setAnalyticsPeriod(Number(event.target.value) as AnalyticsPeriod)} className="ml-2 min-h-10 rounded-lg border border-input bg-card px-3 text-sm text-foreground">
+              <option value={7}>Last 7 days</option><option value={30}>Last 30 days</option><option value={90}>Last 90 days</option>
+            </select>
+          </label>
+          <button type="button" onClick={() => void analytics.refetch()} disabled={analytics.isFetching} className="btn-outline-rose !py-2 text-sm">
+            {analytics.isFetching ? "Refreshing…" : "Refresh analytics"}
+          </button>
         </div>
-        {analytics.data && analytics.data.length > 0 && <AnalyticsPages events={analytics.data.filter((event) => event.event_type === "page_view")} />}
+        {analytics.isError && <p role="alert" className="mt-4 rounded-lg bg-secondary p-4 text-sm">Analytics could not be loaded. Confirm migration 0006 is applied and your account has the admin role.</p>}
+        <div className="mt-6 grid gap-4 sm:grid-cols-3">
+          <Metric label={`Page views · ${analyticsPeriod} days`} value={analytics.data?.filter((event) => event.event_type === "page_view").length} icon={<Eye className="h-5 w-5" />} />
+          <Metric label={`WhatsApp clicks · ${analyticsPeriod} days`} value={analytics.data?.filter((event) => event.event_type === "whatsapp_click").length} icon={<Phone className="h-5 w-5" />} />
+          <Metric label={`Appointment requests · ${analyticsPeriod} days`} value={requests.data?.filter((request) => Date.now() - new Date(request.created_at).getTime() <= analyticsPeriod * 24 * 60 * 60 * 1000).length} icon={<CalendarDays className="h-5 w-5" />} />
+        </div>
+        {analytics.data && analytics.data.length > 0 && <>
+          <AnalyticsTrend events={analytics.data} days={analyticsPeriod} />
+          <AnalyticsPages events={analytics.data.filter((event) => event.event_type === "page_view")} />
+        </>}
+        {analytics.data?.length === 0 && <p className="mt-6 rounded-xl bg-secondary p-5 text-sm text-muted-foreground">No visits recorded in this period yet. Open the public website in another tab to start collecting page views.</p>}
       </section>
 
       <section className="mt-16 border-t border-border pt-10" aria-labelledby="booking-requests-heading">
@@ -422,6 +440,45 @@ function AnalyticsPages({ events }: { events: Array<{ page_path: string }> }) {
       <ul className="mt-3 grid gap-2 text-sm sm:grid-cols-2">
         {popular.map(([path, count]) => <li key={path} className="flex items-center justify-between gap-3 rounded-lg bg-card px-3 py-2"><span className="truncate">{path}</span><span className="font-semibold text-primary">{count.toLocaleString("en-KE")}</span></li>)}
       </ul>
+    </div>
+  );
+}
+
+function AnalyticsTrend({ events, days }: { events: AnalyticsEvent[]; days: AnalyticsPeriod }) {
+  const dateKey = (date: Date) => new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Nairobi", year: "numeric", month: "2-digit", day: "2-digit" }).format(date);
+  const counts = events.reduce<Record<string, { views: number; whatsapp: number }>>((daily, event) => {
+    const key = dateKey(new Date(event.created_at));
+    daily[key] ??= { views: 0, whatsapp: 0 };
+    daily[key][event.event_type === "page_view" ? "views" : "whatsapp"] += 1;
+    return daily;
+  }, {});
+  const today = new Date();
+  const points = Array.from({ length: days }, (_, index) => {
+    const date = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate() - (days - index - 1), 12));
+    const key = dateKey(date);
+    return {
+      date: key,
+      label: new Intl.DateTimeFormat("en-KE", { timeZone: "Africa/Nairobi", month: "short", day: "numeric" }).format(date),
+      views: counts[key]?.views ?? 0,
+      whatsapp: counts[key]?.whatsapp ?? 0,
+    };
+  });
+  return (
+    <div className="mt-6 rounded-xl bg-secondary p-5">
+      <h3 className="font-serif text-xl">Daily activity</h3>
+      <div className="mt-4 h-64 w-full" role="img" aria-label={`Daily page views and WhatsApp clicks over the last ${days} days`}>
+        <ResponsiveContainer width="100%" height="100%">
+          <AreaChart data={points} margin={{ top: 8, right: 8, left: -20, bottom: 0 }}>
+            <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
+            <XAxis dataKey="label" minTickGap={24} tick={{ fontSize: 12 }} />
+            <YAxis allowDecimals={false} tick={{ fontSize: 12 }} />
+            <Tooltip />
+            <Area type="monotone" dataKey="views" name="Page views" stroke="var(--primary)" fill="color-mix(in oklab, var(--primary) 18%, transparent)" />
+            <Area type="monotone" dataKey="whatsapp" name="WhatsApp clicks" stroke="var(--gold)" fill="color-mix(in oklab, var(--gold) 18%, transparent)" />
+          </AreaChart>
+        </ResponsiveContainer>
+      </div>
+      <p className="mt-2 text-xs text-muted-foreground">Dates shown in East Africa Time.</p>
     </div>
   );
 }
