@@ -6,7 +6,9 @@ import { supabase } from "@/integrations/supabase/client";
 import { photosQuery, PHOTO_CATEGORIES } from "@/lib/photos";
 import { appointmentRequestsQuery, type AppointmentStatus } from "@/lib/appointments";
 import { SITE_MEDIA_ASSETS } from "@/lib/site";
+import type { Item } from "@/lib/site";
 import { siteMediaOverridesQuery } from "@/lib/site-media";
+import { resolveSiteContentItem, siteContentKey, siteContentOverridesQuery, SITE_CONTENT_GROUPS, type SiteContentGroup } from "@/lib/site-content";
 import { ManagedImage } from "@/components/site/ManagedImage";
 
 export const Route = createFileRoute("/_authenticated/admin")({
@@ -29,6 +31,7 @@ function Admin() {
   });
   const photos = useQuery(photosQuery);
   const siteMedia = useQuery({ ...siteMediaOverridesQuery, enabled: role.data === true });
+  const siteContent = useQuery({ ...siteContentOverridesQuery, enabled: role.data === true });
   const requests = useQuery({ ...appointmentRequestsQuery, enabled: role.data === true });
   const analytics = useQuery({
     queryKey: ["site-analytics", "30-days"],
@@ -46,6 +49,7 @@ function Admin() {
   });
   const [msg, setMsg] = useState("");
   const [requestMsg, setRequestMsg] = useState("");
+  const [contentMsg, setContentMsg] = useState("");
   const [busy, setBusy] = useState(false);
   const [updatingRequest, setUpdatingRequest] = useState<string | null>(null);
   const [replacingMedia, setReplacingMedia] = useState<string | null>(null);
@@ -158,6 +162,40 @@ function Admin() {
     await qc.invalidateQueries({ queryKey: siteMediaOverridesQuery.queryKey });
   }
 
+  async function editSiteContent(group: SiteContentGroup, item: Item) {
+    const current = resolveSiteContentItem(group, item, siteContent.data);
+    const displayName = prompt("Public name", current.name);
+    if (displayName === null) return;
+    if (!displayName.trim() || displayName.trim().length > 120) return setContentMsg("Name must be between 1 and 120 characters.");
+    const category = prompt("Category", current.category);
+    if (category === null) return;
+    if (!category.trim() || category.trim().length > 80) return setContentMsg("Category must be between 1 and 80 characters.");
+    const description = prompt("Description", current.description);
+    if (description === null) return;
+    if (!description.trim() || description.trim().length > 500) return setContentMsg("Description must be between 1 and 500 characters.");
+
+    setContentMsg("");
+    const { error } = await supabase.from("site_content_overrides").upsert({
+      item_key: siteContentKey(group, item.name),
+      display_name: displayName.trim(),
+      category: category.trim(),
+      description: description.trim(),
+      updated_at: new Date().toISOString(),
+    }, { onConflict: "item_key" });
+    if (error) return setContentMsg(error.message);
+    setContentMsg(`${current.name} details updated.`);
+    await qc.invalidateQueries({ queryKey: siteContentOverridesQuery.queryKey });
+  }
+
+  async function restoreSiteContent(group: SiteContentGroup, item: Item) {
+    setContentMsg("");
+    const { error } = await supabase.from("site_content_overrides").delete()
+      .eq("item_key", siteContentKey(group, item.name));
+    if (error) return setContentMsg(error.message);
+    setContentMsg(`${item.name} restored to its original name and details.`);
+    await qc.invalidateQueries({ queryKey: siteContentOverridesQuery.queryKey });
+  }
+
   async function updateRequestStatus(id: string, status: AppointmentStatus) {
     setUpdatingRequest(id);
     setRequestMsg("");
@@ -257,6 +295,41 @@ function Admin() {
               </figure>
             );
           })}
+        </div>
+      </section>
+
+      <section className="mt-16 border-t border-border pt-10" aria-labelledby="site-content-heading">
+        <p className="eyebrow">Manage public labels and descriptions</p>
+        <h2 id="site-content-heading" className="mt-2 text-3xl">Names and details</h2>
+        <p className="mt-2 max-w-2xl text-sm text-muted-foreground">Rename hairstyle and service cards, adjust their categories and descriptions, and restore the original details whenever you need.</p>
+        {siteContent.isError && <p role="alert" className="mt-4 rounded-lg bg-secondary p-4 text-sm">Name editing is unavailable until migration 0008 is applied in the Supabase SQL Editor.</p>}
+        {contentMsg && <p role="status" className="mt-4 text-sm text-primary">{contentMsg}</p>}
+        <div className="mt-6 grid gap-3">
+          {SITE_CONTENT_GROUPS.map((group) => (
+            <details key={group.key} className="rounded-xl bg-card ring-1 ring-border/60">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 p-4 font-medium">
+                <span>{group.title}</span><span className="text-sm text-muted-foreground">{group.items.length} items</span>
+              </summary>
+              <ul className="divide-y divide-border/60 px-4 pb-2">
+                {group.items.map((item) => {
+                  const current = resolveSiteContentItem(group.key, item, siteContent.data);
+                  const hasOverride = siteContent.data?.some((entry) => entry.item_key === siteContentKey(group.key, item.name)) ?? false;
+                  return (
+                    <li key={siteContentKey(group.key, item.name)} className="flex flex-wrap items-center justify-between gap-3 py-3">
+                      <div className="min-w-0 flex-1">
+                        <p className="font-medium">{current.name}</p>
+                        <p className="text-xs text-muted-foreground">{current.category} · {current.description}</p>
+                      </div>
+                      <div className="flex shrink-0 gap-3 text-sm">
+                        <button type="button" onClick={() => void editSiteContent(group.key, item)} className="inline-flex items-center gap-1 text-primary hover:underline"><Pencil className="h-3.5 w-3.5" />Edit</button>
+                        {hasOverride && <button type="button" onClick={() => void restoreSiteContent(group.key, item)} className="inline-flex items-center gap-1 text-muted-foreground hover:text-primary"><RotateCcw className="h-3.5 w-3.5" />Restore</button>}
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+            </details>
+          ))}
         </div>
       </section>
 

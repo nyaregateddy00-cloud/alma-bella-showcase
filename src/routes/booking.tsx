@@ -8,6 +8,7 @@ import { BOOKING_CONFIG, getLatestBookingDate, getNairobiToday, getTimeOptions, 
 import { gallery, hairServices, kidsStyles, nailServices, publicReferenceImageUrl, waLink, type Item } from "@/lib/site";
 import { seo } from "@/lib/seo";
 import { WhatsAppIcon } from "@/components/site/Layout";
+import { useSiteContentItems } from "@/lib/site-content";
 
 type BookingSearch = { service?: string | undefined; hairstyle?: string | undefined };
 
@@ -53,15 +54,17 @@ const blankDraft: Draft = {
 };
 
 const inputClass = "mt-1.5 min-h-12 w-full rounded-lg border border-input bg-card px-3 py-2.5 focus:border-primary";
-const allServiceItems = [...hairServices, ...kidsStyles, ...nailServices];
-const allServices = new Set(allServiceItems.map((item) => item.name));
-
 function BookingPage() {
   const search = Route.useSearch();
   const uploadedPhotos = useQuery(photosQuery);
+  const managedHairServices = useSiteContentItems("hair-services", hairServices);
+  const managedKidsStyles = useSiteContentItems("kids-styles", kidsStyles);
+  const managedNailServices = useSiteContentItems("nail-services", nailServices);
+  const managedGallery = useSiteContentItems("style-gallery", gallery);
+  const allServices = useMemo(() => new Set([...managedHairServices, ...managedKidsStyles, ...managedNailServices].map((item) => item.name)), [managedHairServices, managedKidsStyles, managedNailServices]);
   const today = getNairobiToday();
   const latestDate = getLatestBookingDate(today);
-  const styles: Item[] = useMemo(() => [...(uploadedPhotos.data ?? []), ...gallery], [uploadedPhotos.data]);
+  const styles: Item[] = useMemo(() => [...(uploadedPhotos.data ?? []), ...managedGallery], [uploadedPhotos.data, managedGallery]);
   const [draft, setDraft] = useState<Draft>(() => ({
     ...blankDraft,
     service: search.service && allServices.has(search.service) ? search.service : "",
@@ -82,7 +85,7 @@ function BookingPage() {
       service: search.service && allServices.has(search.service) ? search.service : current.service,
       hairstyle: search.hairstyle ?? current.hairstyle,
     }));
-  }, [search.service, search.hairstyle]);
+  }, [search.service, search.hairstyle, allServices]);
 
   function update<K extends keyof Draft>(key: K, value: Draft[K]) {
     setDraft((current) => ({ ...current, [key]: value }));
@@ -215,9 +218,9 @@ function BookingPage() {
             <label className="text-sm font-medium">Service <span className="text-primary" aria-hidden="true">*</span>
               <select name="service" value={draft.service} onChange={(event) => update("service", event.target.value)} required className={inputClass}>
                 <option value="">Choose a service</option>
-                <optgroup label="Hair services">{hairServices.map((item) => <option key={item.name} value={item.name}>{item.name}</option>)}</optgroup>
-                <optgroup label="Kids' hairstyles">{kidsStyles.map((item) => <option key={item.name} value={item.name}>{item.name}</option>)}</optgroup>
-                <optgroup label="Nail services">{nailServices.map((item) => <option key={item.name} value={item.name}>{item.name}</option>)}</optgroup>
+                <optgroup label="Hair services">{managedHairServices.map((item) => <option key={item.name} value={item.name}>{item.name}</option>)}</optgroup>
+                <optgroup label="Kids' hairstyles">{managedKidsStyles.map((item) => <option key={item.name} value={item.name}>{item.name}</option>)}</optgroup>
+                <optgroup label="Nail services">{managedNailServices.map((item) => <option key={item.name} value={item.name}>{item.name}</option>)}</optgroup>
               </select>
             </label>
             <label className="text-sm font-medium">Hairstyle reference <span className="font-normal text-muted-foreground">(optional)</span>

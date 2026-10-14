@@ -5,6 +5,7 @@ import { seo } from "@/lib/seo";
 import { MiniCard } from "@/components/site/ServiceGrid";
 import { BookingNote } from "@/components/site/Layout";
 import { ManagedImage } from "@/components/site/ManagedImage";
+import { useSiteContentItems } from "@/lib/site-content";
 
 export const Route = createFileRoute("/")({
   head: () => seo(
@@ -15,7 +16,6 @@ export const Route = createFileRoute("/")({
   component: Home,
 });
 
-const signature: Item[] = [...hairServices.slice(0, 5), { ...nailServices[6]!, name: "Nails" }];
 const whyUs = [
   { icon: MessageCircle, title: "Great communication", text: "We listen first, so your style turns out the way you pictured it." },
   { icon: Heart, title: "Affordable prices", text: "Beautiful hair that respects your budget. Ask us for a quote." },
@@ -24,6 +24,10 @@ const whyUs = [
 ];
 
 function Home() {
+  const managedHairServices = useSiteContentItems("hair-services", hairServices);
+  const managedNailServices = useSiteContentItems("nail-services", nailServices);
+  const managedGallery = useSiteContentItems("style-gallery", gallery);
+  const signature: Item[] = [...managedHairServices.slice(0, 5), { ...managedNailServices[6]!, name: "Nails" }];
   return (
     <>
       {/* Hero */}
@@ -75,7 +79,7 @@ function Home() {
           <Link to="/hairstyles" className="flex items-center gap-2 text-primary hover:underline">View full gallery <ArrowRight className="h-4 w-4" /></Link>
         </div>
         <div className="mt-8 grid grid-cols-2 gap-4 md:grid-cols-4">
-          {gallery.slice(2, 10).map((g, i) => (
+          {managedGallery.slice(2, 10).map((g, i) => (
             <Link to="/hairstyles" key={g.name} className={`overflow-hidden rounded-xl ${i === 0 ? "md:row-span-2" : ""}`}>
               <ManagedImage src={g.image} alt={g.description} loading="lazy" width={800} height={1008}
                 className="h-full w-full object-cover object-top transition-transform duration-500 hover:scale-105" />

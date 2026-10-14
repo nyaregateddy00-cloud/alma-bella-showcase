@@ -8,6 +8,7 @@ import { gallery, images, shareWhatsAppInquiry, waLink, type Item } from "@/lib/
 import { seo } from "@/lib/seo";
 import { PageHero, WhatsAppIcon, BookingNote } from "@/components/site/Layout";
 import { ManagedImage } from "@/components/site/ManagedImage";
+import { useSiteContentItems } from "@/lib/site-content";
 
 export const Route = createFileRoute("/hairstyles")({
   head: () => seo(
@@ -20,7 +21,8 @@ export const Route = createFileRoute("/hairstyles")({
 
 function Gallery() {
   const uploaded = useQuery(photosQuery);
-  const all: Item[] = [...(uploaded.data ?? []), ...gallery];
+  const managedGallery = useSiteContentItems("style-gallery", gallery);
+  const all: Item[] = [...(uploaded.data ?? []), ...managedGallery];
   const cats = ["All", ...Array.from(new Set(all.map((g) => g.category)))];
   const [cat, setCat] = useState("All");
   const [open, setOpen] = useState<Item | null>(null);

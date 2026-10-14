@@ -113,6 +113,30 @@ export type Database = {
         }
         Relationships: []
       }
+      site_content_overrides: {
+        Row: {
+          item_key: string
+          display_name: string
+          category: string
+          description: string
+          updated_at: string
+        }
+        Insert: {
+          item_key: string
+          display_name: string
+          category: string
+          description: string
+          updated_at?: string
+        }
+        Update: {
+          item_key?: string
+          display_name?: string
+          category?: string
+          description?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       site_analytics: {
         Row: {
           id: string

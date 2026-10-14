@@ -2,6 +2,7 @@ import { useState } from "react";
 import { ArrowRight, CalendarHeart } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { publicReferenceImageUrl, shareWhatsAppInquiry, waLink, type Item } from "@/lib/site";
+import { useSiteContentItems, type SiteContentGroup } from "@/lib/site-content";
 import { WhatsAppIcon } from "./Layout";
 import { ManagedImage } from "@/components/site/ManagedImage";
 
@@ -27,10 +28,11 @@ export function ServiceCard({ item, cta = "Enquire on WhatsApp" }: { item: Item;
   );
 }
 
-export function FilteredGrid({ items, cta }: { items: Item[]; cta?: string }) {
-  const cats = ["All", ...Array.from(new Set(items.map((i) => i.category)))];
+export function FilteredGrid({ items, group, cta }: { items: Item[]; group: SiteContentGroup; cta?: string }) {
+  const managedItems = useSiteContentItems(group, items);
+  const cats = ["All", ...Array.from(new Set(managedItems.map((i) => i.category)))];
   const [cat, setCat] = useState("All");
-  const shown = cat === "All" ? items : items.filter((i) => i.category === cat);
+  const shown = cat === "All" ? managedItems : managedItems.filter((i) => i.category === cat);
   return (
     <div>
       {cats.length > 2 && (
