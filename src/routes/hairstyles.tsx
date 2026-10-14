@@ -23,7 +23,7 @@ function Gallery() {
   const cats = ["All", ...Array.from(new Set(all.map((g) => g.category)))];
   const [cat, setCat] = useState("All");
   const [open, setOpen] = useState<Item | null>(null);
-  const [notice, setNotice] = useState<{ name: string; url?: string } | null>(null);
+  const [notice, setNotice] = useState<{ name: string; url?: string | undefined } | null>(null);
 
   async function enquire(item: Item) {
     const result = await shareWhatsAppInquiry(item, { service: item.name, hairstyle: item.name });

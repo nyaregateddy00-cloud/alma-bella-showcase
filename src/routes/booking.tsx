@@ -37,7 +37,7 @@ type Draft = {
   notes: string;
 };
 
-type SubmittedRequest = Draft & { referenceImageUrl?: string };
+type SubmittedRequest = Draft & { referenceImageUrl?: string | undefined };
 
 const blankDraft: Draft = {
   customerName: "",
