@@ -101,11 +101,11 @@ export async function shareWhatsAppInquiry(item: Pick<Item, "name" | "image" | "
 
   if (!supportsFileShare) {
     window.open(waLink(opts), "_blank", "noopener,noreferrer");
-    return;
+    return { mode: "fallback" as const, referenceImageUrl };
   }
 
-  // Keep a fallback tab available because loading the image may fail due to network or browser restrictions.
-  const fallbackTab = window.open("about:blank", "_blank");
+  // Do not pre-open a fallback tab: opening a window consumes the tap that the
+  // native share sheet needs, which makes navigator.share fail on Android Chrome.
   try {
     const imageUrl = new URL(item.image, window.location.origin);
     const response = await fetch(imageUrl.href);
@@ -122,14 +122,11 @@ export async function shareWhatsAppInquiry(item: Pick<Item, "name" | "image" | "
       note: [details.note, "Reference photo is attached."].filter(Boolean).join("\n") || undefined,
     });
     await navigator.share({ files: [file], title: `${item.name} reference`, text: message });
-    fallbackTab?.close();
+    return { mode: "shared" as const, referenceImageUrl };
   } catch (error) {
-    if (error instanceof DOMException && error.name === "AbortError") {
-      fallbackTab?.close();
-      return;
-    }
-    if (fallbackTab) fallbackTab.location.href = waLink(opts);
-    else window.location.href = waLink(opts);
+    if (error instanceof DOMException && error.name === "AbortError") return { mode: "cancelled" as const, referenceImageUrl };
+    window.location.href = waLink(opts);
+    return { mode: "fallback" as const, referenceImageUrl };
   }
 }
 
