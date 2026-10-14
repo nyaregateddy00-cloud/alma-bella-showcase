@@ -67,7 +67,7 @@ function AuthPage() {
       provider: "google",
       options: {
         redirectTo: window.location.origin + "/auth",
-        queryParams: { login_hint: "nyaregat@gmail.com", prompt: "select_account" },
+        queryParams: { login_hint: "nyaregat@gmail.com" },
       },
     });
     if (error) {
