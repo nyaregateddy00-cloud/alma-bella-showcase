@@ -14,57 +14,6 @@ export type Database = {
   }
   public: {
     Tables: {
-      appointment_requests: {
-        Row: {
-          alternative_date: string | null
-          alternative_time: string | null
-          created_at: string
-          customer_name: string
-          email: string | null
-          hairstyle: string | null
-          id: string
-          notes: string | null
-          phone: string
-          preferred_date: string
-          preferred_time: string | null
-          reference_image_url: string | null
-          service: string
-          status: "pending" | "confirmed" | "declined" | "completed"
-        }
-        Insert: {
-          alternative_date?: string | null
-          alternative_time?: string | null
-          created_at?: string
-          customer_name: string
-          email?: string | null
-          hairstyle?: string | null
-          id?: string
-          notes?: string | null
-          phone: string
-          preferred_date: string
-          preferred_time?: string | null
-          reference_image_url?: string | null
-          service: string
-          status?: "pending" | "confirmed" | "declined" | "completed"
-        }
-        Update: {
-          alternative_date?: string | null
-          alternative_time?: string | null
-          created_at?: string
-          customer_name?: string
-          email?: string | null
-          hairstyle?: string | null
-          id?: string
-          notes?: string | null
-          phone?: string
-          preferred_date?: string
-          preferred_time?: string | null
-          reference_image_url?: string | null
-          service?: string
-          status?: "pending" | "confirmed" | "declined" | "completed"
-        }
-        Relationships: []
-      }
       gallery_photos: {
         Row: {
           category: string
