@@ -9,59 +9,104 @@ export const Route = createFileRoute("/auth")({
 
 const field = "mt-1.5 w-full rounded-lg border border-input bg-card px-3 py-2.5 focus:border-primary";
 
+type AuthMode = "sign-in" | "reset-request" | "new-password";
+
 function AuthPage() {
   const navigate = useNavigate();
+  const [mode, setMode] = useState<AuthMode>("sign-in");
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
     let active = true;
-    const autoLoginKey = "alma-bella-admin-google-auto-login";
-
-    void supabase.auth.getUser().then(({ data }) => {
+    const { data: subscription } = supabase.auth.onAuthStateChange((event, session) => {
       if (!active) return;
-      if (data.user) {
-        sessionStorage.removeItem(autoLoginKey);
-        navigate({ to: "/admin" });
+      if (event === "PASSWORD_RECOVERY") {
+        setMode("new-password");
+        setMsg("");
         return;
       }
-      if (!sessionStorage.getItem(autoLoginKey)) {
-        sessionStorage.setItem(autoLoginKey, "started");
-        void google(true);
-      }
-    });
-
-    const { data: sub } = supabase.auth.onAuthStateChange((event) => {
-      if (event === "SIGNED_IN") {
-        sessionStorage.removeItem(autoLoginKey);
+      if (event === "SIGNED_IN" && session?.user) {
         navigate({ to: "/admin" });
       }
     });
+
+    void supabase.auth.getSession().then(({ data }) => {
+      if (!active || !data.session?.user) return;
+      if (window.location.hash.includes("type=recovery")) {
+        setMode("new-password");
+      } else {
+        navigate({ to: "/admin" });
+      }
+    });
+
     return () => {
       active = false;
-      sub.subscription.unsubscribe();
+      subscription.subscription.unsubscribe();
     };
   }, [navigate]);
 
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const f = new FormData(e.currentTarget);
-    const email = String(f.get("email")).trim();
-    const password = String(f.get("password"));
-    if (!/^\S+@\S+\.\S+$/.test(email)) return setMsg("Please enter a valid email.");
-    if (!password) return setMsg("Enter your password.");
-    setBusy(true); setMsg("");
+    const email = String(f.get("email") ?? "").trim();
+    const password = String(f.get("password") ?? "");
+    setBusy(true);
+    setMsg("");
+
     try {
+      if (mode === "reset-request") {
+        if (!/^\S+@\S+\.\S+$/.test(email)) {
+          setMsg("Enter the email address for your admin account.");
+          return;
+        }
+        const { error } = await supabase.auth.resetPasswordForEmail(email, {
+          redirectTo: window.location.origin + "/auth",
+        });
+        if (error) {
+          setMsg(error.message);
+          return;
+        }
+        setMsg("Password reset email sent. Open the link in your email to choose a new password.");
+        return;
+      }
+
+      if (mode === "new-password") {
+        if (password.length < 8) {
+          setMsg("Choose a password with at least 8 characters.");
+          return;
+        }
+        if (password !== String(f.get("confirm-password") ?? "")) {
+          setMsg("The passwords do not match.");
+          return;
+        }
+        const { error } = await supabase.auth.updateUser({ password });
+        if (error) {
+          setMsg(error.message);
+          return;
+        }
+        navigate({ to: "/admin" });
+        return;
+      }
+
+      if (!/^\S+@\S+\.\S+$/.test(email)) {
+        setMsg("Please enter a valid email.");
+        return;
+      }
+      if (!password) {
+        setMsg("Enter your password.");
+        return;
+      }
       const { error } = await supabase.auth.signInWithPassword({ email, password });
       if (error) setMsg(error.message);
     } catch {
-      setMsg("Sign in failed. Please try again.");
+      setMsg(mode === "reset-request" ? "Could not send a reset email. Please try again." : "Authentication failed. Please try again.");
     } finally {
       setBusy(false);
     }
   }
 
-  async function google(automatic = false) {
+  async function google() {
     setMsg("");
     const { error } = await supabase.auth.signInWithOAuth({
       provider: "google",
@@ -70,24 +115,51 @@ function AuthPage() {
         queryParams: { login_hint: "nyaregat@gmail.com" },
       },
     });
-    if (error) {
-      setMsg(automatic ? "Automatic Google sign-in could not start. Check that Google is enabled in Supabase Auth, then use the button below to retry." : error.message);
-    }
+    if (error) setMsg(error.message);
   }
+
+  const heading = mode === "reset-request"
+    ? "Reset your password"
+    : mode === "new-password"
+      ? "Choose a new password"
+      : "Studio admin sign in";
 
   return (
     <section className="mx-auto max-w-md px-5 py-20">
       <p className="eyebrow">Studio area</p>
-      <h1 className="mt-2 text-4xl">Studio admin sign in</h1>
+      <h1 className="mt-2 text-4xl">{heading}</h1>
       <p className="mt-2 text-sm text-muted-foreground">This area is for the studio admin only. Clients can browse services and photos without an account.</p>
-      <button type="button" onClick={() => void google(false)} className="btn-outline-rose mt-8 w-full">Continue with Google</button>
-      <form onSubmit={submit} className="mt-6 grid gap-4" noValidate>
-        <label className="text-sm">Email<input name="email" type="email" autoComplete="email" className={field} /></label>
-        <label className="text-sm">Password<input name="password" type="password" autoComplete="current-password" className={field} /></label>
-        {msg && <p role="alert" className="text-sm text-primary">{msg}</p>}
-        <button disabled={busy} className="btn-rose disabled:opacity-60">{busy ? "Signing in…" : "Sign in"}</button>
+
+      {mode === "sign-in" && (
+        <button type="button" onClick={() => void google()} className="btn-outline-rose mt-8 w-full">Continue with Google</button>
+      )}
+
+      <form onSubmit={submit} className={`grid gap-4 ${mode === "sign-in" ? "mt-6" : "mt-8"}`} noValidate>
+        {mode !== "new-password" && (
+          <label className="text-sm">Email<input name="email" type="email" autoComplete="email" className={field} required /></label>
+        )}
+        {mode !== "reset-request" && (
+          <label className="text-sm">{mode === "new-password" ? "New password" : "Password"}
+            <input name="password" type="password" autoComplete={mode === "new-password" ? "new-password" : "current-password"} className={field} required minLength={mode === "new-password" ? 8 : undefined} />
+          </label>
+        )}
+        {mode === "new-password" && (
+          <label className="text-sm">Confirm new password<input name="confirm-password" type="password" autoComplete="new-password" className={field} required minLength={8} /></label>
+        )}
+        {msg && <p role="status" className="text-sm text-primary">{msg}</p>}
+        <button disabled={busy} className="btn-rose disabled:opacity-60">
+          {busy ? "Please wait…" : mode === "reset-request" ? "Send reset email" : mode === "new-password" ? "Save new password" : "Sign in"}
+        </button>
       </form>
+
+      <div className="mt-4 text-center text-sm">
+        {mode === "sign-in" && (
+          <button type="button" onClick={() => { setMode("reset-request"); setMsg(""); }} className="text-primary underline underline-offset-4">Forgot password?</button>
+        )}
+        {mode !== "sign-in" && (
+          <button type="button" onClick={() => { setMode("sign-in"); setMsg(""); }} className="text-primary underline underline-offset-4">Back to sign in</button>
+        )}
+      </div>
     </section>
   );
 }
-
