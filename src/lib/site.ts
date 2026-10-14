@@ -70,7 +70,9 @@ export type Item = { name: string; category: string; image: string; description:
 /** Return a stable, public URL for a reference image when one is available. */
 export function publicReferenceImageUrl(image: string): string | undefined {
   try {
-    const base = typeof window === "undefined" ? BUSINESS.websiteUrl : window.location.origin;
+    // Resolve bundled images against the public website address so the link
+    // works for the studio, not just inside the current preview session.
+    const base = BUSINESS.websiteUrl;
     const url = new URL(image, base);
     const isPexels = url.hostname === "images.pexels.com";
     const isSupabaseStorage = url.hostname.endsWith(".supabase.co") && url.pathname.includes("/storage/v1/object/");
