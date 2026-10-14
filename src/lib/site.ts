@@ -28,17 +28,17 @@ export const BUSINESS = {
 };
 
 export type WhatsAppDetails = {
-  service?: string;
-  hairstyle?: string;
-  referenceImageUrl?: string;
-  name?: string;
-  phone?: string;
-  email?: string;
-  date?: string;
-  time?: string;
-  alternativeDate?: string;
-  alternativeTime?: string;
-  note?: string;
+  service?: string | undefined;
+  hairstyle?: string | undefined;
+  referenceImageUrl?: string | undefined;
+  name?: string | undefined;
+  phone?: string | undefined;
+  email?: string | undefined;
+  date?: string | undefined;
+  time?: string | undefined;
+  alternativeDate?: string | undefined;
+  alternativeTime?: string | undefined;
+  note?: string | undefined;
 };
 
 /** Build the text body used for a WhatsApp click-to-chat enquiry. */
@@ -70,11 +70,13 @@ export type Item = { name: string; category: string; image: string; description:
 /** Return a stable, public URL for a reference image when one is available. */
 export function publicReferenceImageUrl(image: string): string | undefined {
   try {
-    const base = typeof window === "undefined" ? BUSINESS.websiteUrl : window.location.origin;
+    // Resolve bundled images against the public website address so the link
+    // works for the studio, not just inside the current preview session.
+    const base = BUSINESS.websiteUrl;
     const url = new URL(image, base);
     const isPexels = url.hostname === "images.pexels.com";
     const isSupabaseStorage = url.hostname.endsWith(".supabase.co") && url.pathname.includes("/storage/v1/object/");
-    return url.protocol === "https:" && (isPexels || isSupabaseStorage || url.origin === base) ? url.href : undefined;
+    return url.protocol === "https:" && (isPexels || isSupabaseStorage || (url.origin === base && /^\/[^/]+\.(jpe?g|png|webp)$/i.test(url.pathname))) ? url.href : undefined;
   } catch {
     return undefined;
   }
@@ -101,11 +103,11 @@ export async function shareWhatsAppInquiry(item: Pick<Item, "name" | "image" | "
 
   if (!supportsFileShare) {
     window.open(waLink(opts), "_blank", "noopener,noreferrer");
-    return;
+    return { mode: "fallback" as const, referenceImageUrl };
   }
 
-  // Keep a fallback tab available because loading the image may fail due to network or browser restrictions.
-  const fallbackTab = window.open("about:blank", "_blank");
+  // Do not pre-open a fallback tab: opening a window consumes the tap that the
+  // native share sheet needs, which makes navigator.share fail on Android Chrome.
   try {
     const imageUrl = new URL(item.image, window.location.origin);
     const response = await fetch(imageUrl.href);
@@ -122,14 +124,11 @@ export async function shareWhatsAppInquiry(item: Pick<Item, "name" | "image" | "
       note: [details.note, "Reference photo is attached."].filter(Boolean).join("\n") || undefined,
     });
     await navigator.share({ files: [file], title: `${item.name} reference`, text: message });
-    fallbackTab?.close();
+    return { mode: "shared" as const, referenceImageUrl };
   } catch (error) {
-    if (error instanceof DOMException && error.name === "AbortError") {
-      fallbackTab?.close();
-      return;
-    }
-    if (fallbackTab) fallbackTab.location.href = waLink(opts);
-    else window.location.href = waLink(opts);
+    if (error instanceof DOMException && error.name === "AbortError") return { mode: "cancelled" as const, referenceImageUrl };
+    window.location.href = waLink(opts);
+    return { mode: "fallback" as const, referenceImageUrl };
   }
 }
 

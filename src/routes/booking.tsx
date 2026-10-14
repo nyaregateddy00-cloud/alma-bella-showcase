@@ -9,12 +9,12 @@ import { gallery, hairServices, kidsStyles, nailServices, publicReferenceImageUr
 import { seo } from "@/lib/seo";
 import { WhatsAppIcon } from "@/components/site/Layout";
 
-type BookingSearch = { service?: string; hairstyle?: string };
+type BookingSearch = { service?: string | undefined; hairstyle?: string | undefined };
 
 export const Route = createFileRoute("/booking")({
   validateSearch: (search: Record<string, unknown>): BookingSearch => ({
-    service: typeof search.service === "string" ? search.service.slice(0, 120) : undefined,
-    hairstyle: typeof search.hairstyle === "string" ? search.hairstyle.slice(0, 120) : undefined,
+    service: typeof search["service"] === "string" ? search["service"].slice(0, 120) : undefined,
+    hairstyle: typeof search["hairstyle"] === "string" ? search["hairstyle"].slice(0, 120) : undefined,
   }),
   head: () => seo(
     "Book an Appointment — Alma Bella Hair Studio, Juja",
@@ -37,7 +37,7 @@ type Draft = {
   notes: string;
 };
 
-type SubmittedRequest = Draft & { referenceImageUrl?: string };
+type SubmittedRequest = Draft & { referenceImageUrl?: string | undefined };
 
 const blankDraft: Draft = {
   customerName: "",

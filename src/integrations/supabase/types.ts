@@ -29,7 +29,7 @@ export type Database = {
           preferred_time: string | null
           reference_image_url: string | null
           service: string
-          status: "pending" | "confirmed" | "declined" | "completed"
+          status: string
         }
         Insert: {
           alternative_date?: string | null
@@ -45,7 +45,7 @@ export type Database = {
           preferred_time?: string | null
           reference_image_url?: string | null
           service: string
-          status?: "pending" | "confirmed" | "declined" | "completed"
+          status?: string
         }
         Update: {
           alternative_date?: string | null
@@ -61,7 +61,7 @@ export type Database = {
           preferred_time?: string | null
           reference_image_url?: string | null
           service?: string
-          status?: "pending" | "confirmed" | "declined" | "completed"
+          status?: string
         }
         Relationships: []
       }
