@@ -11,9 +11,16 @@ const field = "mt-1.5 w-full rounded-lg border border-input bg-card px-3 py-2.5 
 
 type AuthMode = "sign-in" | "reset-request" | "new-password";
 
+function isPasswordSetupLink() {
+  if (typeof window === "undefined") return false;
+  const hash = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+  const query = new URLSearchParams(window.location.search);
+  return hash.get("type") === "invite" || query.get("type") === "invite";
+}
+
 function AuthPage() {
   const navigate = useNavigate();
-  const [mode, setMode] = useState<AuthMode>("sign-in");
+  const [mode, setMode] = useState<AuthMode>(() => isPasswordSetupLink() ? "new-password" : "sign-in");
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -27,13 +34,18 @@ function AuthPage() {
         return;
       }
       if (event === "SIGNED_IN" && session?.user) {
+        if (isPasswordSetupLink()) {
+          setMode("new-password");
+          setMsg("");
+          return;
+        }
         navigate({ to: "/admin" });
       }
     });
 
     void supabase.auth.getSession().then(({ data }) => {
       if (!active || !data.session?.user) return;
-      if (window.location.hash.includes("type=recovery")) {
+      if (isPasswordSetupLink() || window.location.hash.includes("type=recovery")) {
         setMode("new-password");
       } else {
         navigate({ to: "/admin" });
