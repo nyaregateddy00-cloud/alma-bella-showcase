@@ -76,7 +76,7 @@ export function publicReferenceImageUrl(image: string): string | undefined {
     const url = new URL(image, base);
     const isPexels = url.hostname === "images.pexels.com";
     const isSupabaseStorage = url.hostname.endsWith(".supabase.co") && url.pathname.includes("/storage/v1/object/");
-    return url.protocol === "https:" && (isPexels || isSupabaseStorage || url.origin === base) ? url.href : undefined;
+    return url.protocol === "https:" && (isPexels || isSupabaseStorage || (url.origin === base && /^\/[^/]+\.(jpe?g|png|webp)$/i.test(url.pathname))) ? url.href : undefined;
   } catch {
     return undefined;
   }
