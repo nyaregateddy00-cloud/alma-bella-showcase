@@ -4,6 +4,7 @@ import { BUSINESS, images, hairServices, kidsStyles, nailServices, gallery, type
 import { seo } from "@/lib/seo";
 import { MiniCard } from "@/components/site/ServiceGrid";
 import { BookingNote } from "@/components/site/Layout";
+import { ManagedImage } from "@/components/site/ManagedImage";
 
 export const Route = createFileRoute("/")({
   head: () => seo(
@@ -27,7 +28,7 @@ function Home() {
     <>
       {/* Hero */}
       <section className="relative overflow-hidden">
-        <img src={images.hero} alt="Woman with cornrows styled into a long braided ponytail" width={1600} height={1008} fetchPriority="high" decoding="async"
+        <ManagedImage src={images.hero} alt="Woman with cornrows styled into a long braided ponytail" width={1600} height={1008} fetchPriority="high" decoding="async"
           className="absolute inset-0 h-full w-full object-cover object-[70%_center]" />
         <div className="absolute inset-0 bg-gradient-to-r from-background via-background/85 to-background/0 md:via-background/70" />
         <div className="relative mx-auto max-w-7xl px-5 py-20 md:py-32">
@@ -76,7 +77,7 @@ function Home() {
         <div className="mt-8 grid grid-cols-2 gap-4 md:grid-cols-4">
           {gallery.slice(2, 10).map((g, i) => (
             <Link to="/hairstyles" key={g.name} className={`overflow-hidden rounded-xl ${i === 0 ? "md:row-span-2" : ""}`}>
-              <img src={g.image} alt={g.description} loading="lazy" width={800} height={1008}
+              <ManagedImage src={g.image} alt={g.description} loading="lazy" width={800} height={1008}
                 className="h-full w-full object-cover object-top transition-transform duration-500 hover:scale-105" />
             </Link>
           ))}
@@ -90,7 +91,7 @@ function Home() {
           { to: "/nails" as const, img: images.nails, eyebrow: "Finish the look", title: "Nail Services", text: "Manicures, pedicures, gel, acrylics, builder gel and nail art." },
         ].map((b) => (
           <Link key={b.to} to={b.to} className="group grid overflow-hidden rounded-2xl bg-card ring-1 ring-border/60 sm:grid-cols-2">
-            <img src={b.img} alt="" loading="lazy" width={800} height={1008} className="h-64 w-full object-cover object-top sm:h-full" />
+            <ManagedImage src={b.img} alt="" loading="lazy" width={800} height={1008} className="h-64 w-full object-cover object-top sm:h-full" />
             <div className="flex flex-col justify-center p-7">
               <p className="eyebrow">{b.eyebrow}</p>
               <h2 className="mt-2 text-3xl">{b.title}</h2>

@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { useEffect, useState, type ReactNode } from "react";
 import { Menu, X, MapPin, Phone, CalendarHeart, Heart, Scissors, Star } from "lucide-react";
 import { BUSINESS, waLink } from "@/lib/site";
+import { ManagedImage } from "@/components/site/ManagedImage";
 
 const nav = [
   { to: "/", label: "Home" },
@@ -157,7 +158,7 @@ export function PageHero({ eyebrow, title, script, text, image }: { eyebrow: str
           <p className="mt-5 max-w-md text-lg text-muted-foreground">{text}</p>
         </div>
         {image && (
-          <img src={image} alt="" width={800} height={1008} className="hidden h-80 w-full rounded-2xl object-cover object-top md:block" />
+          <ManagedImage src={image} alt="" width={800} height={1008} className="hidden h-80 w-full rounded-2xl object-cover object-top md:block" />
         )}
       </div>
     </section>

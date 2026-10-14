@@ -3,6 +3,7 @@ import { Check } from "lucide-react";
 import { images, values, waLink } from "@/lib/site";
 import { seo } from "@/lib/seo";
 import { WhatsAppIcon } from "@/components/site/Layout";
+import { ManagedImage } from "@/components/site/ManagedImage";
 
 export const Route = createFileRoute("/about")({
   head: () => seo(
@@ -17,8 +18,8 @@ function About() {
   return (
     <section className="mx-auto grid max-w-7xl items-center gap-12 px-5 py-16 md:grid-cols-2 md:py-24">
       <div className="grid grid-cols-2 gap-4">
-        <img src={images.cornrows} alt="Neat cornrows in side profile" width={800} height={1008} className="aspect-[4/5] w-full rounded-2xl object-cover" />
-        <img src={images.boho} alt="Boho braids" loading="lazy" width={800} height={1008} className="mt-12 aspect-[4/5] w-full rounded-2xl object-cover" />
+        <ManagedImage src={images.cornrows} alt="Neat cornrows in side profile" width={800} height={1008} className="aspect-[4/5] w-full rounded-2xl object-cover" />
+        <ManagedImage src={images.boho} alt="Boho braids" loading="lazy" width={800} height={1008} className="mt-12 aspect-[4/5] w-full rounded-2xl object-cover" />
       </div>
       <div>
         <p className="eyebrow">About Alma Bella</p>

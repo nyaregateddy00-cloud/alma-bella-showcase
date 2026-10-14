@@ -7,6 +7,7 @@ import { Link } from "@tanstack/react-router";
 import { gallery, images, shareWhatsAppInquiry, waLink, type Item } from "@/lib/site";
 import { seo } from "@/lib/seo";
 import { PageHero, WhatsAppIcon, BookingNote } from "@/components/site/Layout";
+import { ManagedImage } from "@/components/site/ManagedImage";
 
 export const Route = createFileRoute("/hairstyles")({
   head: () => seo(
@@ -70,7 +71,7 @@ function Gallery() {
           {shown.map((g, i) => (
             <figure key={`${g.name}-${i}`} className="group overflow-hidden rounded-xl bg-card ring-1 ring-border/60">
               <button onClick={() => setOpen(g)} className="block w-full overflow-hidden" aria-label={`View ${g.name} larger`}>
-                <img src={g.image} alt={g.description} loading="lazy" width={800} height={1008}
+                <ManagedImage src={g.image} alt={g.description} loading="lazy" width={800} height={1008}
                   className="aspect-[4/5] w-full object-cover object-top transition-transform duration-500 group-hover:scale-105" />
               </button>
               <figcaption className="grid gap-2 p-3">
@@ -89,7 +90,7 @@ function Gallery() {
       {open && (
         <div role="dialog" aria-modal="true" aria-labelledby="gallery-dialog-title" aria-describedby="gallery-dialog-description" className="fixed inset-0 z-[60] flex items-center justify-center bg-foreground/80 p-4" onClick={() => setOpen(null)}>
           <div className="relative grid max-h-[90vh] max-w-4xl overflow-y-auto rounded-2xl bg-card md:grid-cols-2" onClick={(e) => e.stopPropagation()}>
-            <img src={open.image} alt={open.description} className="max-h-[60vh] w-full object-cover object-top md:max-h-[90vh]" />
+            <ManagedImage src={open.image} alt={open.description} className="max-h-[60vh] w-full object-cover object-top md:max-h-[90vh]" />
             <div className="flex flex-col justify-center gap-4 p-8">
               <p className="eyebrow">{open.category}</p>
               <h2 id="gallery-dialog-title" className="text-3xl">{open.name}</h2>

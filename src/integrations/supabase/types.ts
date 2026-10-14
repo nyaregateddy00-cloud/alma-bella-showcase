@@ -92,6 +92,48 @@ export type Database = {
         }
         Relationships: []
       }
+      site_media_overrides: {
+        Row: {
+          media_key: string
+          title: string
+          storage_path: string
+          updated_at: string
+        }
+        Insert: {
+          media_key: string
+          title: string
+          storage_path: string
+          updated_at?: string
+        }
+        Update: {
+          media_key?: string
+          title?: string
+          storage_path?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      site_analytics: {
+        Row: {
+          id: string
+          event_type: string
+          page_path: string
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          event_type: string
+          page_path: string
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          event_type?: string
+          page_path?: string
+          created_at?: string
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           id: string

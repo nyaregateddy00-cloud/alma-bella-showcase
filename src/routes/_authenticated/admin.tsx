@@ -1,10 +1,13 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useState, type FormEvent } from "react";
-import { Pencil, Trash2, Upload, LogOut, CalendarDays, Clock3, Mail, Phone } from "lucide-react";
+import { useState, type FormEvent, type ReactNode } from "react";
+import { Pencil, Trash2, Upload, LogOut, CalendarDays, Clock3, Mail, Phone, Eye, ExternalLink, RotateCcw, BarChart3 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { photosQuery, PHOTO_CATEGORIES } from "@/lib/photos";
 import { appointmentRequestsQuery, type AppointmentStatus } from "@/lib/appointments";
+import { SITE_MEDIA_ASSETS } from "@/lib/site";
+import { siteMediaOverridesQuery } from "@/lib/site-media";
+import { ManagedImage } from "@/components/site/ManagedImage";
 
 export const Route = createFileRoute("/_authenticated/admin")({
   head: () => ({ meta: [{ title: "Gallery admin — Alma Bella" }, { name: "robots", content: "noindex" }] }),
@@ -25,11 +28,27 @@ function Admin() {
     },
   });
   const photos = useQuery(photosQuery);
+  const siteMedia = useQuery({ ...siteMediaOverridesQuery, enabled: role.data === true });
   const requests = useQuery({ ...appointmentRequestsQuery, enabled: role.data === true });
+  const analytics = useQuery({
+    queryKey: ["site-analytics", "30-days"],
+    enabled: role.data === true,
+    queryFn: async () => {
+      const since = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
+      const { data, error } = await supabase.from("site_analytics")
+        .select("event_type, page_path, created_at")
+        .gte("created_at", since)
+        .order("created_at", { ascending: false })
+        .limit(10000);
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
   const [msg, setMsg] = useState("");
   const [requestMsg, setRequestMsg] = useState("");
   const [busy, setBusy] = useState(false);
   const [updatingRequest, setUpdatingRequest] = useState<string | null>(null);
+  const [replacingMedia, setReplacingMedia] = useState<string | null>(null);
 
   async function signOut() {
     await qc.cancelQueries(); qc.clear();
@@ -81,6 +100,64 @@ function Admin() {
     qc.invalidateQueries({ queryKey: photosQuery.queryKey });
   }
 
+  async function replaceGalleryPhoto(id: string, oldPath: string, file: File) {
+    if (!file.type.startsWith("image/")) return setMsg("Choose an image file.");
+    if (file.size > 10 * 1024 * 1024) return setMsg("Photo must be under 10MB.");
+    setMsg("");
+    setReplacingMedia(id);
+    const ext = file.name.split(".").pop()?.toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
+    const path = `${crypto.randomUUID()}.${ext}`;
+    const uploaded = await supabase.storage.from("gallery").upload(path, file, { contentType: file.type });
+    if (uploaded.error) { setReplacingMedia(null); return setMsg(uploaded.error.message); }
+    const { error } = await supabase.from("gallery_photos").update({ storage_path: path, image_url: path }).eq("id", id);
+    if (error) {
+      await supabase.storage.from("gallery").remove([path]);
+      setReplacingMedia(null);
+      return setMsg(error.message);
+    }
+    await supabase.storage.from("gallery").remove([oldPath]);
+    setReplacingMedia(null);
+    setMsg("Gallery photo replaced.");
+    await qc.invalidateQueries({ queryKey: photosQuery.queryKey });
+  }
+
+  async function replaceSitePhoto(mediaKey: string, title: string, file: File) {
+    if (!file.type.startsWith("image/")) return setMsg("Choose an image file.");
+    if (file.size > 10 * 1024 * 1024) return setMsg("Photo must be under 10MB.");
+    setMsg("");
+    setReplacingMedia(mediaKey);
+    const previous = siteMedia.data?.find((media) => media.mediaKey === mediaKey);
+    const ext = file.name.split(".").pop()?.toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
+    const path = `site-media/${crypto.randomUUID()}.${ext}`;
+    const uploaded = await supabase.storage.from("gallery").upload(path, file, { contentType: file.type });
+    if (uploaded.error) { setReplacingMedia(null); return setMsg(uploaded.error.message); }
+    const { error } = await supabase.from("site_media_overrides").upsert(
+      { media_key: mediaKey, title: title.slice(0, 120), storage_path: path, updated_at: new Date().toISOString() },
+      { onConflict: "media_key" },
+    );
+    if (error) {
+      await supabase.storage.from("gallery").remove([path]);
+      setReplacingMedia(null);
+      return setMsg(error.message);
+    }
+    if (previous) await supabase.storage.from("gallery").remove([previous.storagePath]);
+    setReplacingMedia(null);
+    setMsg(`${title} image replaced.`);
+    await qc.invalidateQueries({ queryKey: siteMediaOverridesQuery.queryKey });
+  }
+
+  async function restoreSitePhoto(mediaKey: string) {
+    const previous = siteMedia.data?.find((media) => media.mediaKey === mediaKey);
+    if (!previous) return;
+    setReplacingMedia(mediaKey);
+    const { error } = await supabase.from("site_media_overrides").delete().eq("media_key", mediaKey);
+    if (error) { setReplacingMedia(null); return setMsg(error.message); }
+    await supabase.storage.from("gallery").remove([previous.storagePath]);
+    setReplacingMedia(null);
+    setMsg(`${previous.title} restored to the original image.`);
+    await qc.invalidateQueries({ queryKey: siteMediaOverridesQuery.queryKey });
+  }
+
   async function updateRequestStatus(id: string, status: AppointmentStatus) {
     setUpdatingRequest(id);
     setRequestMsg("");
@@ -114,7 +191,10 @@ function Admin() {
           <p className="eyebrow">Studio admin</p>
           <h1 className="mt-2 text-4xl">Studio dashboard</h1>
         </div>
-        <button onClick={signOut} className="btn-outline-rose !py-2 text-sm"><LogOut className="h-4 w-4" /> Sign out</button>
+        <div className="flex gap-2">
+          <a href="/" target="_blank" rel="noopener noreferrer" className="btn-outline-rose !py-2 text-sm"><ExternalLink className="h-4 w-4" /> Public website</a>
+          <button onClick={signOut} className="btn-outline-rose !py-2 text-sm"><LogOut className="h-4 w-4" /> Sign out</button>
+        </div>
       </div>
 
       <form onSubmit={upload} className="mt-8 grid gap-4 rounded-2xl bg-secondary p-6 md:grid-cols-[1fr_1fr_1fr_auto] md:items-end">
@@ -143,9 +223,55 @@ function Admin() {
               <button onClick={() => remove(p.id, p.storagePath)} aria-label={`Delete ${p.name}`} className="text-destructive"><Trash2 className="h-4 w-4" /></button>
               </span>
             </figcaption>
+            <label className="block border-t border-border/60 px-3 py-2 text-xs font-medium text-primary">
+              {replacingMedia === p.id ? "Replacing…" : "Replace photo"}
+              <input type="file" accept="image/*" className="sr-only" disabled={replacingMedia === p.id}
+                onChange={(event) => { const file = event.currentTarget.files?.[0]; if (file) void replaceGalleryPhoto(p.id, p.storagePath, file); event.currentTarget.value = ""; }} />
+            </label>
           </figure>
         ))}
       </div>
+
+      <section className="mt-16 border-t border-border pt-10" aria-labelledby="site-photos-heading">
+        <p className="eyebrow">Edit all public-page photography</p>
+        <h2 id="site-photos-heading" className="mt-2 text-3xl">Site photos</h2>
+        <p className="mt-2 max-w-2xl text-sm text-muted-foreground">Replace images used on the home, hairstyles, services, kids, nails and about pages. Choose “Restore original” to undo a replacement.</p>
+        {siteMedia.isError && <p role="alert" className="mt-4 rounded-lg bg-secondary p-4 text-sm">Photo editing is unavailable until migration 0006 is applied in the Supabase SQL Editor.</p>}
+        {msg && <p role="status" className="mt-4 text-sm text-primary">{msg}</p>}
+        <div className="mt-6 grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
+          {SITE_MEDIA_ASSETS.map((asset) => {
+            const replacement = siteMedia.data?.find((media) => media.mediaKey === asset.key);
+            return (
+              <figure key={asset.key} className="overflow-hidden rounded-xl bg-card ring-1 ring-border/60">
+                <ManagedImage src={asset.key} alt={asset.title} loading="lazy" className="aspect-[4/5] w-full object-cover object-top" />
+                <figcaption className="p-3">
+                  <span className="block font-serif">{asset.title}</span>
+                  <span className="mt-1 block text-xs text-muted-foreground">{replacement ? "Custom photo" : "Original photo"}</span>
+                  <label className="mt-3 inline-flex cursor-pointer items-center gap-2 text-sm font-medium text-primary hover:underline">
+                    <Upload className="h-4 w-4" />{replacingMedia === asset.key ? "Uploading…" : "Replace"}
+                    <input type="file" accept="image/*" className="sr-only" disabled={replacingMedia === asset.key}
+                      onChange={(event) => { const file = event.currentTarget.files?.[0]; if (file) void replaceSitePhoto(asset.key, asset.title, file); event.currentTarget.value = ""; }} />
+                  </label>
+                  {replacement && <button type="button" disabled={replacingMedia === asset.key} onClick={() => void restoreSitePhoto(asset.key)} className="ml-4 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-primary disabled:opacity-50"><RotateCcw className="h-3.5 w-3.5" />Restore original</button>}
+                </figcaption>
+              </figure>
+            );
+          })}
+        </div>
+      </section>
+
+      <section className="mt-16 border-t border-border pt-10" aria-labelledby="analytics-heading">
+        <p className="eyebrow flex items-center gap-2"><BarChart3 className="h-4 w-4" />Private to studio admins</p>
+        <h2 id="analytics-heading" className="mt-2 text-3xl">Website analytics</h2>
+        <p className="mt-2 text-sm text-muted-foreground">Activity from the last 30 days. Tracking stores page paths and WhatsApp clicks only—no names, email addresses or IP addresses.</p>
+        {analytics.isError && <p role="alert" className="mt-4 rounded-lg bg-secondary p-4 text-sm">Analytics are unavailable until migration 0006 is applied in the Supabase SQL Editor.</p>}
+        <div className="mt-6 grid gap-4 sm:grid-cols-3">
+          <Metric label="Page views · 30 days" value={analytics.data?.filter((event) => event.event_type === "page_view").length} icon={<Eye className="h-5 w-5" />} />
+          <Metric label="WhatsApp clicks · 30 days" value={analytics.data?.filter((event) => event.event_type === "whatsapp_click").length} icon={<Phone className="h-5 w-5" />} />
+          <Metric label="Appointment requests · 30 days" value={requests.data?.filter((request) => Date.now() - new Date(request.created_at).getTime() <= 30 * 24 * 60 * 60 * 1000).length} icon={<CalendarDays className="h-5 w-5" />} />
+        </div>
+        {analytics.data && analytics.data.length > 0 && <AnalyticsPages events={analytics.data.filter((event) => event.event_type === "page_view")} />}
+      </section>
 
       <section className="mt-16 border-t border-border pt-10" aria-labelledby="booking-requests-heading">
         <div className="flex flex-wrap items-end justify-between gap-3">
@@ -201,4 +327,28 @@ function Admin() {
 function formatAppointmentDate(value: string) {
   const [year, month, day] = value.split("-").map(Number);
   return new Intl.DateTimeFormat("en-KE", { dateStyle: "medium", timeZone: "Africa/Nairobi" }).format(new Date(Date.UTC(year!, month! - 1, day!, 12)));
+}
+
+function Metric({ label, value, icon }: { label: string; value?: number | undefined; icon: ReactNode }) {
+  return (
+    <article className="rounded-xl bg-secondary p-5">
+      <div className="flex items-center justify-between text-primary">{icon}<span className="text-3xl font-semibold">{value === undefined ? "—" : value.toLocaleString("en-KE")}</span></div>
+      <p className="mt-3 text-sm text-muted-foreground">{label}</p>
+    </article>
+  );
+}
+
+function AnalyticsPages({ events }: { events: Array<{ page_path: string }> }) {
+  const popular = Object.entries(events.reduce<Record<string, number>>((counts, event) => {
+    counts[event.page_path] = (counts[event.page_path] ?? 0) + 1;
+    return counts;
+  }, {})).sort((a, b) => b[1] - a[1]).slice(0, 6);
+  return (
+    <div className="mt-6 rounded-xl bg-secondary p-5">
+      <h3 className="font-serif text-xl">Most viewed pages</h3>
+      <ul className="mt-3 grid gap-2 text-sm sm:grid-cols-2">
+        {popular.map(([path, count]) => <li key={path} className="flex items-center justify-between gap-3 rounded-lg bg-card px-3 py-2"><span className="truncate">{path}</span><span className="font-semibold text-primary">{count.toLocaleString("en-KE")}</span></li>)}
+      </ul>
+    </div>
+  );
 }

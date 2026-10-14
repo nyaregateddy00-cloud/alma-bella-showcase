@@ -201,3 +201,13 @@ export const values = [
   "Customer satisfaction",
 ];
 
+/** Every built-in image can be replaced from the admin dashboard. */
+export const SITE_MEDIA_ASSETS = (() => {
+  const assets = new Map<string, string>();
+  assets.set(images.hero, "Home page hero");
+  for (const item of [...hairServices, ...kidsStyles, ...nailServices, ...gallery]) {
+    if (!assets.has(item.image)) assets.set(item.image, item.name);
+  }
+  return Array.from(assets, ([key, title]) => ({ key, title }));
+})();
+

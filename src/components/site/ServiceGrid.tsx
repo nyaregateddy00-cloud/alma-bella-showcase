@@ -3,12 +3,13 @@ import { ArrowRight, CalendarHeart } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { publicReferenceImageUrl, shareWhatsAppInquiry, waLink, type Item } from "@/lib/site";
 import { WhatsAppIcon } from "./Layout";
+import { ManagedImage } from "@/components/site/ManagedImage";
 
 export function ServiceCard({ item, cta = "Enquire on WhatsApp" }: { item: Item; cta?: string | undefined }) {
   return (
     <article className="group flex flex-col overflow-hidden rounded-xl bg-card shadow-sm ring-1 ring-border/60">
       <div className="aspect-[4/5] overflow-hidden">
-        <img src={item.image} alt={`${item.name} — example style`} loading="lazy" width={800} height={1008}
+        <ManagedImage src={item.image} alt={`${item.name} — example style`} loading="lazy" width={800} height={1008}
           className="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-105" />
       </div>
       <div className="flex flex-1 flex-col p-5">
@@ -52,7 +53,7 @@ export function FilteredGrid({ items, cta }: { items: Item[]; cta?: string }) {
 export function MiniCard({ item, href }: { item: Item; href?: string }) {
   return (
     <a href={href ?? waLink({ service: item.name })} onClick={(event) => { if (!href) { event.preventDefault(); shareWhatsAppInquiry(item); } }} target={href ? undefined : "_blank"} rel={href ? undefined : "noopener noreferrer"} className="group overflow-hidden rounded-xl bg-blush">
-      <img src={item.image} alt={item.name} loading="lazy" width={800} height={1008} className="aspect-[4/3] w-full object-cover object-top transition-transform duration-500 group-hover:scale-105" />
+      <ManagedImage src={item.image} alt={item.name} loading="lazy" width={800} height={1008} className="aspect-[4/3] w-full object-cover object-top transition-transform duration-500 group-hover:scale-105" />
       <span className="flex items-center justify-between px-4 py-3 font-serif text-lg">
         {item.name} <ArrowRight className="h-4 w-4 text-primary" />
       </span>
