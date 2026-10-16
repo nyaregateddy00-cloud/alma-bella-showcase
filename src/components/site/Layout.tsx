@@ -105,7 +105,7 @@ function Footer() {
         <div>
           <h3 className="mb-3 text-lg">Visit us</h3>
           <ul className="space-y-3 text-sm">
-            <li className="flex gap-2"><MapPin className="h-4 w-4 shrink-0 text-primary" />{BUSINESS.location}, Kenya</li>
+            <li><a href={BUSINESS.directionsUrl} target="_blank" rel="noopener noreferrer" className="flex gap-2 hover:text-primary"><MapPin className="h-4 w-4 shrink-0 text-primary" />{BUSINESS.location}, Kenya</a></li>
             <li><a href={`tel:${BUSINESS.phoneTel}`} className="flex gap-2 hover:text-primary"><Phone className="h-4 w-4 text-primary" />{BUSINESS.phoneDisplay}</a></li>
             <li><a href={waLink()} target="_blank" rel="noopener noreferrer" className="flex gap-2 hover:text-primary"><WhatsAppIcon className="h-4 w-4 text-primary" />WhatsApp us</a></li>
             <li><a href={BUSINESS.tiktokUrl} target="_blank" rel="noopener noreferrer" className="hover:text-primary">TikTok: {BUSINESS.tiktok}</a></li>
