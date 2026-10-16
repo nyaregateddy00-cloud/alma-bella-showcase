@@ -118,9 +118,6 @@ function BookingPage() {
     submitting.current = true;
     setBusy(true);
     setError("");
-    // Open a user-initiated tab before awaiting the database so popup blockers
-    // do not prevent the prepared WhatsApp message after a successful save.
-    const whatsappTab = window.open("about:blank", "_blank");
     const request = {
       customer_name: draft.customerName.trim(),
       phone: draft.phone.trim(),
@@ -138,15 +135,12 @@ function BookingPage() {
     try {
       const { error: saveError } = await supabase.from("appointment_requests").insert(request);
       if (saveError) {
-        if (whatsappTab) whatsappTab.location.href = whatsappUrl(draft);
         setError("We couldn't save your request. Please use WhatsApp below to send your details directly to the studio.");
         return;
       }
       const savedDraft = { ...draft, customerName: request.customer_name, phone: request.phone, email: request.email ?? "", referenceImageUrl };
-      if (whatsappTab) whatsappTab.location.href = whatsappUrl(savedDraft);
       setSubmitted(savedDraft);
     } catch {
-      if (whatsappTab) whatsappTab.location.href = whatsappUrl(draft);
       setError("We couldn't connect to the booking system. Please use WhatsApp below to send your details directly to the studio.");
     } finally {
       submitting.current = false;
@@ -193,9 +187,9 @@ function BookingPage() {
         <div className="mx-auto max-w-2xl rounded-2xl bg-secondary p-7 text-center md:p-10">
           <CheckCircle2 className="mx-auto h-12 w-12 text-primary" aria-hidden="true" />
           <h2 className="mt-4 text-3xl">Request received</h2>
-          <p className="mt-3 text-muted-foreground">Your appointment request was saved as pending. A prepared message with your details has opened in WhatsApp; tap Send there so Alma Bella can contact you and confirm availability.</p>
+          <p className="mt-3 text-muted-foreground">Your appointment request was saved as pending. The studio will review your preferred date and contact you to confirm availability and pricing. You do not need to send the request again on WhatsApp.</p>
           <div className="mt-7 flex flex-wrap justify-center gap-3">
-            <a href={whatsappUrl(submitted)} target="_blank" rel="noopener noreferrer" className="btn-rose"><WhatsAppIcon /> Send details on WhatsApp</a>
+            <a href={whatsappUrl(submitted)} target="_blank" rel="noopener noreferrer" className="btn-outline-rose"><WhatsAppIcon /> Also message us on WhatsApp</a>
             <Link to="/" className="btn-outline-rose">Back to home</Link>
           </div>
           <p className="mt-5 text-sm text-muted-foreground">Want to send your own hairstyle picture? Attach it in the WhatsApp chat after it opens.</p>
