@@ -82,7 +82,7 @@ export function publicReferenceImageUrl(image: string): string | undefined {
   }
 }
 
-/** Share the actual reference image where device file sharing is supported; otherwise open a WhatsApp message with its image URL. */
+/** Open a direct WhatsApp chat with Alma Bella and include the selected style details. */
 export async function shareWhatsAppInquiry(item: Pick<Item, "name" | "image" | "category">, details: Omit<WhatsAppDetails, "referenceImageUrl"> = {}) {
   const referenceImageUrl = publicReferenceImageUrl(item.image);
   const fallbackNote = referenceImageUrl ? undefined : "I can attach the reference picture directly in this WhatsApp chat.";
@@ -95,41 +95,8 @@ export async function shareWhatsAppInquiry(item: Pick<Item, "name" | "image" | "
     note,
   };
 
-  const supportsFileShare = typeof navigator !== "undefined"
-    && typeof File !== "undefined"
-    && typeof navigator.share === "function"
-    && typeof navigator.canShare === "function"
-    && navigator.canShare({ files: [new File(["image"], "reference.jpg", { type: "image/jpeg" })] });
-
-  if (!supportsFileShare) {
-    window.open(waLink(opts), "_blank", "noopener,noreferrer");
-    return { mode: "fallback" as const, referenceImageUrl };
-  }
-
-  // Do not pre-open a fallback tab: opening a window consumes the tap that the
-  // native share sheet needs, which makes navigator.share fail on Android Chrome.
-  try {
-    const imageUrl = new URL(item.image, window.location.origin);
-    const response = await fetch(imageUrl.href);
-    if (!response.ok) throw new Error("Could not load the reference image.");
-    const blob = await response.blob();
-    if (!blob.type.startsWith("image/")) throw new Error("The reference URL did not return an image.");
-    const extension = blob.type.split("/")[1]?.replace("jpeg", "jpg").split("+")[0] || "jpg";
-    const file = new File([blob], `${item.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-reference.${extension}`, { type: blob.type });
-    if (!navigator.canShare({ files: [file] })) throw new Error("This image cannot be shared from this browser.");
-
-    const message = whatsappMessage({
-      ...opts,
-      referenceImageUrl: undefined,
-      note: [details.note, "Reference photo is attached."].filter(Boolean).join("\n") || undefined,
-    });
-    await navigator.share({ files: [file], title: `${item.name} reference`, text: message });
-    return { mode: "shared" as const, referenceImageUrl };
-  } catch (error) {
-    if (error instanceof DOMException && error.name === "AbortError") return { mode: "cancelled" as const, referenceImageUrl };
-    window.location.href = waLink(opts);
-    return { mode: "fallback" as const, referenceImageUrl };
-  }
+  window.open(waLink(opts), "_blank", "noopener,noreferrer");
+  return { mode: "fallback" as const, referenceImageUrl };
 }
 
 // Prices are intentionally omitted until verified by the studio.

@@ -64,7 +64,7 @@ function Gallery() {
         {notice && (
           <div role="status" className="mb-6 rounded-xl border border-border bg-secondary p-4 text-sm">
             <p className="font-medium">WhatsApp opened with your {notice.name} enquiry.</p>
-            <p className="mt-1 text-muted-foreground">This browser can&apos;t attach photos automatically. {notice.url ? "The picture link is included in the message — " : ""}to send the photo itself, save it and attach it manually in the WhatsApp chat.</p>
+            <p className="mt-1 text-muted-foreground">Your message includes the style details. {notice.url ? "The picture link is included too — " : ""}to send the photo itself, save it and attach it manually in the WhatsApp chat.</p>
             {notice.url && <a href={notice.url} target="_blank" rel="noopener noreferrer" className="mt-2 inline-block break-all font-medium text-primary underline">Open picture</a>}
             <button type="button" onClick={() => setNotice(null)} className="ml-4 text-muted-foreground underline">Dismiss</button>
           </div>
