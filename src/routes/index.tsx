@@ -27,7 +27,7 @@ function Home() {
   const managedHairServices = useSiteContentItems("hair-services", hairServices);
   const managedNailServices = useSiteContentItems("nail-services", nailServices);
   const managedGallery = useSiteContentItems("style-gallery", gallery);
-  const signature: Item[] = [...managedHairServices.slice(0, 5), { ...managedNailServices[6]!, name: "Nails" }];
+  const signature: Item[] = [...managedHairServices.slice(0, 5), managedNailServices[6]!];
   return (
     <>
       {/* Hero */}

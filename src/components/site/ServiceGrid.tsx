@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ArrowRight, CalendarHeart } from "lucide-react";
+import { ArrowRight, CalendarHeart, X } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { publicReferenceImageUrl, shareWhatsAppInquiry, waLink, type Item } from "@/lib/site";
 import { useSiteContentItems, type SiteContentGroup } from "@/lib/site-content";
@@ -52,13 +52,33 @@ export function FilteredGrid({ items, group, cta }: { items: Item[]; group: Site
   );
 }
 
-export function MiniCard({ item, href }: { item: Item; href?: string }) {
+export function MiniCard({ item }: { item: Item }) {
+  const [open, setOpen] = useState(false);
+
   return (
-    <a href={href ?? waLink({ service: item.name })} onClick={(event) => { if (!href) { event.preventDefault(); shareWhatsAppInquiry(item); } }} target={href ? undefined : "_blank"} rel={href ? undefined : "noopener noreferrer"} className="group overflow-hidden rounded-xl bg-blush">
-      <ManagedImage src={item.image} alt={item.name} loading="lazy" width={800} height={1008} className="aspect-[4/3] w-full object-cover object-top transition-transform duration-500 group-hover:scale-105" />
-      <span className="flex items-center justify-between px-4 py-3 font-serif text-lg">
-        {item.name} <ArrowRight className="h-4 w-4 text-primary" />
-      </span>
-    </a>
+    <>
+      <button type="button" onClick={() => setOpen(true)} aria-haspopup="dialog" className="group overflow-hidden rounded-xl bg-blush text-left">
+        <ManagedImage src={item.image} alt={item.name} loading="lazy" width={800} height={1008} className="aspect-[4/3] w-full object-cover object-top transition-transform duration-500 group-hover:scale-105" />
+        <span className="flex items-center justify-between px-4 py-3 font-serif text-lg">
+          {item.name} <ArrowRight className="h-4 w-4 text-primary" />
+        </span>
+      </button>
+
+      {open && (
+        <div role="dialog" aria-modal="true" aria-labelledby="signature-service-title" className="fixed inset-0 z-[60] flex items-center justify-center bg-foreground/80 p-4" onClick={() => setOpen(false)}>
+          <div className="relative grid max-h-[90vh] max-w-3xl overflow-y-auto rounded-2xl bg-card sm:grid-cols-2" onClick={(event) => event.stopPropagation()}>
+            <ManagedImage src={item.image} alt={item.name} className="h-64 w-full object-cover object-top sm:h-full" />
+            <div className="flex flex-col justify-center p-7">
+              <p className="eyebrow">{item.category}</p>
+              <h2 id="signature-service-title" className="mt-2 text-3xl">{item.name}</h2>
+              <p className="mt-3 text-muted-foreground">{item.description}</p>
+              <p className="mt-3 text-sm text-gold">Contact us for pricing.</p>
+              <Link to="/booking" search={{ service: item.name }} className="btn-rose mt-6"><CalendarHeart className="h-4 w-4" /> Book this service</Link>
+            </div>
+            <button type="button" onClick={() => setOpen(false)} autoFocus aria-label="Close service details" className="absolute right-3 top-3 rounded-full bg-card p-2 shadow"><X className="h-5 w-5" /></button>
+          </div>
+        </div>
+      )}
+    </>
   );
 }
