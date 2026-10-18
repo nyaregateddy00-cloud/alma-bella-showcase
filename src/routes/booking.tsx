@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
-import { CalendarHeart, CheckCircle2, Clock3, Image, MessageCircle, ShieldCheck } from "lucide-react";
+import { CalendarHeart, CheckCircle2, Clock3, MessageCircle, ShieldCheck } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { photosQuery } from "@/lib/photos";
@@ -77,8 +77,6 @@ function BookingPage() {
   const submitting = useRef(false);
   const [submitted, setSubmitted] = useState<SubmittedRequest | null>(null);
   const [referencePhotoFile, setReferencePhotoFile] = useState<File | null>(null);
-  const [referencePhotoLoading, setReferencePhotoLoading] = useState(false);
-  const [referencePhotoError, setReferencePhotoError] = useState(false);
   const [shareMessage, setShareMessage] = useState("");
   const [shareFallbackUrl, setShareFallbackUrl] = useState<string | undefined>();
   const preferredTimeOptions = getTimeOptions(draft.preferredDate);
@@ -91,14 +89,9 @@ function BookingPage() {
 
   useEffect(() => {
     setReferencePhotoFile(null);
-    setReferencePhotoError(false);
-    if (!displayedReferenceImage) {
-      setReferencePhotoLoading(false);
-      return;
-    }
+    if (!displayedReferenceImage) return;
 
     const controller = new AbortController();
-    setReferencePhotoLoading(true);
     void fetch(displayedReferenceImage, { signal: controller.signal })
       .then(async (response) => {
         if (!response.ok) throw new Error("Photo could not be loaded");
@@ -108,13 +101,7 @@ function BookingPage() {
         const filename = (referencePhotoItem?.name || "service-photo").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
         setReferencePhotoFile(new File([blob], `${filename}.${extension}`, { type: blob.type }));
       })
-      .catch((caught: unknown) => {
-        if (caught instanceof Error && caught.name === "AbortError") return;
-        setReferencePhotoError(true);
-      })
-      .finally(() => {
-        if (!controller.signal.aborted) setReferencePhotoLoading(false);
-      });
+      .catch(() => undefined);
 
     return () => controller.abort();
   }, [displayedReferenceImage, referencePhotoItem?.name]);
@@ -313,16 +300,6 @@ function BookingPage() {
             </label>
             <div className="flex items-center gap-3 md:col-span-2">
               {referencePhotoItem && <img src={displayedReferenceImage} alt={`${referencePhotoItem.name} service reference`} className="h-16 w-16 rounded-md object-cover" />}
-              <p className="flex items-start gap-2 text-xs text-muted-foreground">
-                <Image className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
-                {referencePhotoLoading
-                  ? "Preparing the service photo for WhatsApp…"
-                  : referencePhotoItem
-                    ? referencePhotoError
-                      ? "The service photo link will be included; this browser may ask you to attach the picture manually."
-                      : "The selected service photo will be attached when you send your request through WhatsApp."
-                    : "Choose a service or hairstyle to include its photo with your WhatsApp request."}
-              </p>
             </div>
           </div>
 
@@ -333,7 +310,7 @@ function BookingPage() {
               <label className="text-sm font-medium">Preferred date <span className="text-primary" aria-hidden="true">*</span>
                 <input name="preferredDate" type="date" value={draft.preferredDate} onChange={(event) => update("preferredDate", event.target.value)} min={today} max={latestDate} required className={inputClass} />
               </label>
-              <TimeField label="Preferred time" name="preferredTime" value={draft.preferredTime} onChange={(value) => update("preferredTime", value)} options={preferredTimeOptions} />
+              <TimeField label="Preferred time" name="preferredTime" value={draft.preferredTime} onChange={(value) => update("preferredTime", value)} />
             </div>
           </div>
 
@@ -343,7 +320,7 @@ function BookingPage() {
               <label className="text-sm font-medium">Alternative date
                 <input name="alternativeDate" type="date" value={draft.alternativeDate} onChange={(event) => update("alternativeDate", event.target.value)} min={today} max={latestDate} className={inputClass} />
               </label>
-              <TimeField label="Alternative time" name="alternativeTime" value={draft.alternativeTime} onChange={(value) => update("alternativeTime", value)} options={alternativeTimeOptions} />
+              <TimeField label="Alternative time" name="alternativeTime" value={draft.alternativeTime} onChange={(value) => update("alternativeTime", value)} />
             </div>
           </div>
 
@@ -378,23 +355,10 @@ function BookingPage() {
   );
 }
 
-function TimeField({ label, name, value, onChange, options }: { label: string; name: string; value: string; onChange: (value: string) => void; options: string[] | null }) {
-  if (options === null) {
-    return (
-      <label className="text-sm font-medium">{label} <span className="font-normal text-muted-foreground">(optional)</span>
-        <input name={name} type="time" step={BOOKING_CONFIG.slotIntervalMinutes * 60} value={value} onChange={(event) => onChange(event.target.value)} className={inputClass} />
-      </label>
-    );
-  }
-  if (options.length === 0) {
-    return <p className="self-end rounded-lg bg-card p-3 text-sm text-muted-foreground">No studio hours are configured for this date. Add a different preference or contact the studio.</p>;
-  }
+function TimeField({ label, name, value, onChange }: { label: string; name: string; value: string; onChange: (value: string) => void }) {
   return (
     <label className="text-sm font-medium">{label} <span className="font-normal text-muted-foreground">(optional)</span>
-      <select name={name} value={value} onChange={(event) => onChange(event.target.value)} className={inputClass}>
-        <option value="">Choose a preferred time</option>
-        {options.map((time) => <option key={time} value={time}>{time}</option>)}
-      </select>
+      <input name={name} type="time" min="08:00" max="20:30" step={BOOKING_CONFIG.slotIntervalMinutes * 60} value={value} onChange={(event) => onChange(event.target.value)} className={inputClass} />
     </label>
   );
 }
