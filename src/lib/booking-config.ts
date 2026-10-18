@@ -3,8 +3,8 @@ export type Weekday = "monday" | "tuesday" | "wednesday" | "thursday" | "friday"
 export type BusinessHours = Partial<Record<Weekday, { open: string; close: string }>>;
 
 /**
- * Configure verified studio hours and booking limits here when Alma Bella provides them.
- * A null schedule leaves times as customer preferences without implying availability.
+ * These are the studio's stated opening hours. Appointment times remain preferences
+ * until the studio confirms availability.
  */
 export const BOOKING_CONFIG: {
   timeZone: "Africa/Nairobi";
@@ -15,7 +15,15 @@ export const BOOKING_CONFIG: {
   timeZone: "Africa/Nairobi",
   maxDaysAhead: null,
   slotIntervalMinutes: 30,
-  weeklyHours: null,
+  weeklyHours: {
+    sunday: { open: "08:00", close: "21:00" },
+    monday: { open: "08:00", close: "21:00" },
+    tuesday: { open: "08:00", close: "21:00" },
+    wednesday: { open: "08:00", close: "21:00" },
+    thursday: { open: "08:00", close: "21:00" },
+    friday: { open: "08:00", close: "21:00" },
+    saturday: { open: "08:00", close: "21:00" },
+  },
 };
 
 const weekdayNames: Weekday[] = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];

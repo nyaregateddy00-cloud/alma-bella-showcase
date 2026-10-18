@@ -278,7 +278,7 @@ function BookingPage() {
           <p className="text-center text-xs text-muted-foreground">Your request is not a confirmed appointment. WhatsApp opens a prepared message; you need to tap Send there.</p>
         </form>
       )}
-      <p className="mx-auto mt-6 max-w-2xl text-center text-xs text-muted-foreground">Africa/Nairobi time zone · No opening hours or availability are displayed until the studio configures them.</p>
+      <p className="mx-auto mt-6 max-w-2xl text-center text-xs text-muted-foreground">Africa/Nairobi time zone · Open daily, 8:00 a.m.–9:00 p.m. Times are preferences; the studio will confirm availability.</p>
     </section>
   );
 }

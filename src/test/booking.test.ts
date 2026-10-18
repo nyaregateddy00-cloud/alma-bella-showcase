@@ -11,9 +11,15 @@ describe("booking preferences", () => {
     expect(isValidPreferredDate("", "2026-10-13")).toBe(false);
   });
 
-  it("leaves the booking horizon and times unconfigured until studio hours are verified", () => {
+  it("offers 30-minute preferences from 8 a.m. to 9 p.m. every day with no booking horizon", () => {
     expect(getLatestBookingDate("2026-10-13")).toBeUndefined();
-    expect(getTimeOptions("2026-10-14")).toBeNull();
+    const expected = Array.from({ length: 26 }, (_, index) => {
+      const minutes = 8 * 60 + index * 30;
+      return `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
+    });
+    expect(getTimeOptions("2026-10-18")).toEqual(expected); // Sunday
+    expect(getTimeOptions("2026-10-19")).toEqual(expected); // Monday
+    expect(getTimeOptions("2026-10-24")).toEqual(expected); // Saturday
   });
 });
 

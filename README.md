@@ -29,7 +29,7 @@ npm run dev
 
 Before enabling requests in the deployed site, apply `drizzle/migrations/0003_appointment_requests.sql` to the connected Supabase project. It creates the private appointment table and row-level security policies. Only accounts with the existing `admin` role can view requests or change their status; public visitors can submit pending requests without creating an account. The existing admin role must be assigned to the studio's account in Supabase.
 
-Verified studio hours and any booking horizon can be configured in `src/lib/booking-config.ts`. The schedule is intentionally empty until Alma Bella confirms its hours. With no schedule configured, times are collected as preferences and the studio must confirm them. Customer reference pictures are attached manually in WhatsApp; the site only includes permanent public Pexels image URLs in prepared messages.
+Studio hours are configured in `src/lib/booking-config.ts` as 8:00 a.m.–9:00 p.m. daily in the Africa/Nairobi time zone. The booking form offers 30-minute time preferences during those hours; the studio must still confirm availability. The booking horizon remains unlimited until a limit is specified. Customer reference pictures are attached manually in WhatsApp; the site only includes permanent public image URLs in prepared messages.
 
 
 ## Supabase on Vercel
