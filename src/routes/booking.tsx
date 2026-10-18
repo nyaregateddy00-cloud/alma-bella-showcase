@@ -71,6 +71,7 @@ function BookingPage() {
     hairstyle: search.hairstyle ?? "",
   }));
   const [error, setError] = useState("");
+  const [errorDetail, setErrorDetail] = useState("");
   const [busy, setBusy] = useState(false);
   const submitting = useRef(false);
   const [submitted, setSubmitted] = useState<SubmittedRequest | null>(null);
@@ -90,6 +91,7 @@ function BookingPage() {
   function update<K extends keyof Draft>(key: K, value: Draft[K]) {
     setDraft((current) => ({ ...current, [key]: value }));
     setError("");
+    setErrorDetail("");
   }
 
   function validate(): string | null {
@@ -112,12 +114,14 @@ function BookingPage() {
     const validationError = validate();
     if (validationError) {
       setError(validationError);
+      setErrorDetail("");
       return;
     }
 
     submitting.current = true;
     setBusy(true);
     setError("");
+    setErrorDetail("");
     const request = {
       customer_name: draft.customerName.trim(),
       phone: draft.phone.trim(),
@@ -136,12 +140,14 @@ function BookingPage() {
       const { error: saveError } = await supabase.from("appointment_requests").insert(request);
       if (saveError) {
         setError("We couldn't save your request. Please use WhatsApp below to send your details directly to the studio.");
+        setErrorDetail(`${saveError.code ? `${saveError.code}: ` : ""}${saveError.message}`);
         return;
       }
       const savedDraft = { ...draft, customerName: request.customer_name, phone: request.phone, email: request.email ?? "", referenceImageUrl };
       setSubmitted(savedDraft);
-    } catch {
+    } catch (caught) {
       setError("We couldn't connect to the booking system. Please use WhatsApp below to send your details directly to the studio.");
+      setErrorDetail(caught instanceof Error ? caught.message : String(caught));
     } finally {
       submitting.current = false;
       setBusy(false);
@@ -261,7 +267,7 @@ function BookingPage() {
           </section>
 
           <p className="flex items-start gap-2 text-xs text-muted-foreground"><ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-primary" />Your contact details and request are visible only to studio admins. A request remains pending until the studio confirms it.</p>
-          {error && <div role="alert" className="rounded-lg border border-destructive/30 bg-card p-4 text-sm text-destructive">{error}<a href={whatsappUrl(draft)} target="_blank" rel="noopener noreferrer" className="mt-2 flex items-center gap-2 font-semibold underline"><WhatsAppIcon className="h-4 w-4" /> Continue on WhatsApp instead</a></div>}
+          {error && <div role="alert" className="rounded-lg border border-destructive/30 bg-card p-4 text-sm text-destructive"><p>{error}</p>{errorDetail && <details className="mt-2 text-xs"><summary className="cursor-pointer font-medium">Technical details</summary><p className="mt-1 break-words">{errorDetail}</p></details>}<a href={whatsappUrl(draft)} target="_blank" rel="noopener noreferrer" className="mt-2 flex items-center gap-2 font-semibold underline"><WhatsAppIcon className="h-4 w-4" /> Continue on WhatsApp instead</a></div>}
           <button type="submit" disabled={busy} className="btn-rose min-h-12 w-full text-base disabled:cursor-wait disabled:opacity-60">
             {busy ? "Submitting request…" : "Submit Appointment Request"}
           </button>
