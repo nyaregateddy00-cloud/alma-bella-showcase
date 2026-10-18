@@ -198,7 +198,6 @@ function BookingPage() {
     email: value.email.trim() || undefined,
     service: value.service || undefined,
     hairstyle: value.hairstyle || undefined,
-    referenceImageUrl: "referenceImageUrl" in value ? value.referenceImageUrl : referenceImageUrl,
     date: value.preferredDate || undefined,
     time: value.preferredTime || undefined,
     alternativeDate: value.alternativeDate || undefined,
