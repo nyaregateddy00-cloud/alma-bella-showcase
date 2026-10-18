@@ -142,18 +142,21 @@ export type Database = {
           id: string
           event_type: string
           page_path: string
+          visitor_id: string | null
           created_at: string
         }
         Insert: {
           id?: string
           event_type: string
           page_path: string
+          visitor_id?: string | null
           created_at?: string
         }
         Update: {
           id?: string
           event_type?: string
           page_path?: string
+          visitor_id?: string | null
           created_at?: string
         }
         Relationships: []
@@ -181,6 +184,14 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      get_site_analytics_summary: {
+        Args: { p_since: string }
+        Returns: {
+          page_views: number
+          unique_visitors: number
+          whatsapp_clicks: number
+        }[]
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]

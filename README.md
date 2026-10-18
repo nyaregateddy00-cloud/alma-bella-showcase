@@ -42,3 +42,5 @@ In the Vercel project settings, add these environment variables for Production (
 - `SUPABASE_PUBLISHABLE_KEY` — the same publishable key
 
 The `VITE_` variables are used by the browser app; the server-side variables support server routes. Redeploy after changing environment variables. Never put a Supabase secret or service-role key in a `VITE_` variable.
+
+Website analytics use a random per-tab session ID to estimate visitor sessions without storing names or IP addresses. Apply migrations `0006_site_media_and_analytics.sql` and `0009_visitor_sessions.sql` to Supabase for the admin dashboard totals and visitor counts.

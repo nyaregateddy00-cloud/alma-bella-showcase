@@ -2,11 +2,37 @@ import { useEffect } from "react";
 import { useLocation } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
 
-function record(eventType: "page_view" | "whatsapp_click", pagePath: string) {
-  void supabase.from("site_analytics").insert({ event_type: eventType, page_path: pagePath.slice(0, 200) });
+const SESSION_KEY = "alma-bella-analytics-session";
+
+function getSessionId(): string | null {
+  try {
+    let sessionId = window.sessionStorage.getItem(SESSION_KEY);
+    if (!sessionId) {
+      sessionId = window.crypto.randomUUID();
+      window.sessionStorage.setItem(SESSION_KEY, sessionId);
+    }
+    return sessionId;
+  } catch {
+    return null;
+  }
 }
 
-/** Cookieless, aggregate analytics: records paths and WhatsApp clicks only. */
+function record(eventType: "page_view" | "whatsapp_click", pagePath: string) {
+  void (async () => {
+    try {
+      const { error } = await supabase.from("site_analytics").insert({
+        event_type: eventType,
+        page_path: pagePath.slice(0, 200),
+        visitor_id: getSessionId(),
+      });
+      if (error) console.warn("[analytics] Could not record event:", error.message);
+    } catch (error) {
+      console.warn("[analytics] Could not record event:", error);
+    }
+  })();
+}
+
+/** Cookieless analytics: records page views and WhatsApp clicks with a per-tab session ID. */
 export function AnalyticsTracker() {
   const pathname = useLocation({ select: (location) => location.pathname });
 

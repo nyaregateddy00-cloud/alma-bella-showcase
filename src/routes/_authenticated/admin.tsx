@@ -19,7 +19,7 @@ export const Route = createFileRoute("/_authenticated/admin")({
 
 const field = "mt-1.5 w-full rounded-lg border border-input bg-card px-3 py-2.5 focus:border-primary";
 type AnalyticsPeriod = 7 | 30 | 90;
-type AnalyticsEvent = { event_type: "page_view" | "whatsapp_click"; page_path: string; created_at: string };
+type AnalyticsEvent = { event_type: "page_view" | "whatsapp_click"; page_path: string; visitor_id: string | null; created_at: string };
 
 function Admin() {
   const { user } = Route.useRouteContext();
@@ -42,13 +42,17 @@ function Admin() {
     enabled: role.data === true,
     queryFn: async () => {
       const since = new Date(Date.now() - analyticsPeriod * 24 * 60 * 60 * 1000).toISOString();
-      const { data, error } = await supabase.from("site_analytics")
-        .select("event_type, page_path, created_at")
-        .gte("created_at", since)
-        .order("created_at", { ascending: false })
-        .limit(10000);
-      if (error) throw error;
-      return data ?? [];
+      const [summary, events] = await Promise.all([
+        supabase.rpc("get_site_analytics_summary", { p_since: since }),
+        supabase.from("site_analytics")
+          .select("event_type, page_path, visitor_id, created_at")
+          .gte("created_at", since)
+          .order("created_at", { ascending: false })
+          .limit(10000),
+      ]);
+      if (summary.error) throw summary.error;
+      if (events.error) throw events.error;
+      return { summary: summary.data?.[0], events: events.data ?? [] };
     },
   });
   const [msg, setMsg] = useState("");
@@ -351,17 +355,19 @@ function Admin() {
             {analytics.isFetching ? "Refreshing…" : "Refresh analytics"}
           </button>
         </div>
-        {analytics.isError && <p role="alert" className="mt-4 rounded-lg bg-secondary p-4 text-sm">Analytics could not be loaded. Confirm migration 0006 is applied and your account has the admin role.</p>}
-        <div className="mt-6 grid gap-4 sm:grid-cols-3">
-          <Metric label={`Page views · ${analyticsPeriod} days`} value={analytics.data?.filter((event) => event.event_type === "page_view").length} icon={<Eye className="h-5 w-5" />} />
-          <Metric label={`WhatsApp clicks · ${analyticsPeriod} days`} value={analytics.data?.filter((event) => event.event_type === "whatsapp_click").length} icon={<Phone className="h-5 w-5" />} />
+        {analytics.isError && <p role="alert" className="mt-4 rounded-lg bg-secondary p-4 text-sm">Analytics could not be loaded. Confirm migrations 0006 and 0009 are applied and your account has the admin role.</p>}
+        <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <Metric label={`Visitors · ${analyticsPeriod} days`} value={analytics.data?.summary?.unique_visitors} icon={<Eye className="h-5 w-5" />} />
+          <Metric label={`Page views · ${analyticsPeriod} days`} value={analytics.data?.summary?.page_views} icon={<Eye className="h-5 w-5" />} />
+          <Metric label={`WhatsApp clicks · ${analyticsPeriod} days`} value={analytics.data?.summary?.whatsapp_clicks} icon={<Phone className="h-5 w-5" />} />
           <Metric label={`Appointment requests · ${analyticsPeriod} days`} value={requests.data?.filter((request) => Date.now() - new Date(request.created_at).getTime() <= analyticsPeriod * 24 * 60 * 60 * 1000).length} icon={<CalendarDays className="h-5 w-5" />} />
         </div>
-        {analytics.data && analytics.data.length > 0 && <>
-          <AnalyticsTrend events={analytics.data} days={analyticsPeriod} />
-          <AnalyticsPages events={analytics.data.filter((event) => event.event_type === "page_view")} />
+        <p className="mt-3 text-xs text-muted-foreground">Visitors count browser sessions, not identified people. A new browser tab starts a new session. Visitor counts begin after migration 0009 is applied.</p>
+        {analytics.data && analytics.data.events.length > 0 && <>
+          <AnalyticsTrend events={analytics.data.events} days={analyticsPeriod} />
+          <AnalyticsPages events={analytics.data.events.filter((event) => event.event_type === "page_view")} />
         </>}
-        {analytics.data?.length === 0 && <p className="mt-6 rounded-xl bg-secondary p-5 text-sm text-muted-foreground">No visits recorded in this period yet. Open the public website in another tab to start collecting page views.</p>}
+        {analytics.data?.events.length === 0 && <p className="mt-6 rounded-xl bg-secondary p-5 text-sm text-muted-foreground">No visits recorded in this period yet. Open the public website in another tab to start collecting page views.</p>}
       </section>
 
       <section className="mt-16 border-t border-border pt-10" aria-labelledby="booking-requests-heading">
