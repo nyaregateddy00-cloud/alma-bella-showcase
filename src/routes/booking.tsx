@@ -144,6 +144,15 @@ function BookingPage() {
       return;
     }
 
+    // Open a tab during the submit gesture so browsers do not block the later redirect
+    // after the asynchronous booking save completes.
+    const whatsappTab = window.open("about:blank", "_blank");
+    const openWhatsApp = (value: SubmittedRequest | Draft) => {
+      const url = whatsappUrl(value);
+      if (whatsappTab && !whatsappTab.closed) whatsappTab.location.href = url;
+      else window.location.assign(url);
+    };
+
     submitting.current = true;
     setBusy(true);
     setError("");
@@ -167,13 +176,16 @@ function BookingPage() {
       if (saveError) {
         setError("We couldn't save your request. Please use WhatsApp below to send your details directly to the studio.");
         setErrorDetail(`${saveError.code ? `${saveError.code}: ` : ""}${saveError.message}`);
+        openWhatsApp(draft);
         return;
       }
       const savedDraft = { ...draft, customerName: request.customer_name, phone: request.phone, email: request.email ?? "", referenceImageUrl };
       setSubmitted(savedDraft);
+      openWhatsApp(savedDraft);
     } catch (caught) {
       setError("We couldn't connect to the booking system. Please use WhatsApp below to send your details directly to the studio.");
       setErrorDetail(caught instanceof Error ? caught.message : String(caught));
+      openWhatsApp(draft);
     } finally {
       submitting.current = false;
       setBusy(false);
