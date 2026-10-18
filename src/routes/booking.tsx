@@ -239,7 +239,7 @@ function BookingPage() {
 
     try {
       await navigator.share(shareData);
-      setShareMessage("Choose WhatsApp in the sharing sheet to send your appointment request with the service photo.");
+      setShareMessage("Your appointment details and service photo were shared.");
     } catch (caught) {
       const cancelled = caught instanceof Error && caught.name === "AbortError";
       setShareMessage(cancelled
@@ -274,11 +274,12 @@ function BookingPage() {
         <div className="mx-auto max-w-2xl rounded-2xl bg-secondary p-7 text-center md:p-10">
           <CheckCircle2 className="mx-auto h-12 w-12 text-primary" aria-hidden="true" />
           <h2 className="mt-4 text-3xl">Request received</h2>
-          <p className="mt-3 text-muted-foreground">Your appointment request was saved as pending. The studio will review your preferred date and contact you to confirm availability and pricing. You do not need to send the request again on WhatsApp.</p>
+          <p className="mt-3 text-muted-foreground">Your appointment request was saved as pending. The studio will review your preferred date and contact you to confirm availability and pricing. You can also send your details and the selected service photo on WhatsApp below.</p>
           <div className="mt-7 flex flex-wrap justify-center gap-3">
             <button type="button" onClick={() => void sendOnWhatsApp(submitted)} className="btn-outline-rose"><WhatsAppIcon /> Send request + photo on WhatsApp</button>
             <Link to="/" className="btn-outline-rose">Back to home</Link>
           </div>
+          {shareMessage && <div role="status" className="mt-5 rounded-lg border border-border bg-card p-4 text-sm"><p>{shareMessage}</p>{shareFallbackUrl && <><a href={whatsappUrl(submitted)} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex items-center gap-2 font-semibold text-primary underline"><WhatsAppIcon className="h-4 w-4" /> Open WhatsApp</a><a href={shareFallbackUrl} target="_blank" rel="noopener noreferrer" className="mt-2 block break-all text-primary underline">Open service picture to save and attach</a></>}</div>}
           <p className="mt-5 text-sm text-muted-foreground">You can also add your own reference picture in the WhatsApp chat.</p>
         </div>
       ) : (
