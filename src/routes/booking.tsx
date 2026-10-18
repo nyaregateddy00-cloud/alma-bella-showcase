@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
-import { CalendarHeart, CheckCircle2, Clock3, MessageCircle, ShieldCheck } from "lucide-react";
+import { CalendarHeart, CheckCircle2, Clock3, Image, MessageCircle, ShieldCheck } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { photosQuery } from "@/lib/photos";
@@ -9,6 +9,7 @@ import { gallery, hairServices, kidsStyles, nailServices, publicReferenceImageUr
 import { seo } from "@/lib/seo";
 import { WhatsAppIcon } from "@/components/site/Layout";
 import { useSiteContentItems } from "@/lib/site-content";
+import { useManagedMediaUrl } from "@/lib/site-media";
 
 type BookingSearch = { service?: string | undefined; hairstyle?: string | undefined };
 
@@ -75,10 +76,48 @@ function BookingPage() {
   const [busy, setBusy] = useState(false);
   const submitting = useRef(false);
   const [submitted, setSubmitted] = useState<SubmittedRequest | null>(null);
+  const [referencePhotoFile, setReferencePhotoFile] = useState<File | null>(null);
+  const [referencePhotoLoading, setReferencePhotoLoading] = useState(false);
+  const [referencePhotoError, setReferencePhotoError] = useState(false);
+  const [shareMessage, setShareMessage] = useState("");
+  const [shareFallbackUrl, setShareFallbackUrl] = useState<string | undefined>();
   const preferredTimeOptions = getTimeOptions(draft.preferredDate);
   const alternativeTimeOptions = getTimeOptions(draft.alternativeDate);
   const selectedStyle = styles.find((item) => item.name === draft.hairstyle);
-  const referenceImageUrl = selectedStyle ? publicReferenceImageUrl(selectedStyle.image) : undefined;
+  const selectedService = [...managedHairServices, ...managedKidsStyles, ...managedNailServices].find((item) => item.name === draft.service);
+  const referencePhotoItem = selectedStyle ?? selectedService;
+  const displayedReferenceImage = useManagedMediaUrl(referencePhotoItem?.image ?? "");
+  const referenceImageUrl = referencePhotoItem ? publicReferenceImageUrl(displayedReferenceImage) : undefined;
+
+  useEffect(() => {
+    setReferencePhotoFile(null);
+    setReferencePhotoError(false);
+    if (!displayedReferenceImage) {
+      setReferencePhotoLoading(false);
+      return;
+    }
+
+    const controller = new AbortController();
+    setReferencePhotoLoading(true);
+    void fetch(displayedReferenceImage, { signal: controller.signal })
+      .then(async (response) => {
+        if (!response.ok) throw new Error("Photo could not be loaded");
+        const blob = await response.blob();
+        if (!blob.type.startsWith("image/") || blob.size > 10 * 1024 * 1024) throw new Error("Photo cannot be attached");
+        const extension = blob.type === "image/jpeg" ? "jpg" : blob.type.split("/")[1]?.replace(/[^a-z0-9]/gi, "") || "jpg";
+        const filename = (referencePhotoItem?.name || "service-photo").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+        setReferencePhotoFile(new File([blob], `${filename}.${extension}`, { type: blob.type }));
+      })
+      .catch((caught: unknown) => {
+        if (caught instanceof Error && caught.name === "AbortError") return;
+        setReferencePhotoError(true);
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setReferencePhotoLoading(false);
+      });
+
+    return () => controller.abort();
+  }, [displayedReferenceImage, referencePhotoItem?.name]);
 
   useEffect(() => {
     setDraft((current) => ({
@@ -168,6 +207,48 @@ function BookingPage() {
     note: value.notes.trim() || undefined,
   });
 
+  async function sendOnWhatsApp(value: SubmittedRequest | Draft) {
+    const url = whatsappUrl(value);
+    const imageUrl = "referenceImageUrl" in value ? value.referenceImageUrl : referenceImageUrl;
+    setShareMessage("");
+    setShareFallbackUrl(undefined);
+
+    const openWhatsAppFallback = () => {
+      window.open(url, "_blank", "noopener,noreferrer");
+      setShareMessage(imageUrl
+        ? "WhatsApp opened with your request. This browser cannot attach the service photo automatically; open the picture, save it, and attach it in the chat."
+        : "WhatsApp opened with your appointment request.");
+      setShareFallbackUrl(imageUrl);
+    };
+
+    if (!imageUrl || !referencePhotoFile) {
+      openWhatsAppFallback();
+      return;
+    }
+
+    const shareData: ShareData = {
+      files: [referencePhotoFile],
+      title: "Alma Bella appointment request",
+      text: new URL(url).searchParams.get("text") ?? "",
+    };
+
+    if (typeof navigator.share !== "function" || typeof navigator.canShare !== "function" || !navigator.canShare({ files: [referencePhotoFile] })) {
+      openWhatsAppFallback();
+      return;
+    }
+
+    try {
+      await navigator.share(shareData);
+      setShareMessage("Your appointment details and service photo were shared.");
+    } catch (caught) {
+      const cancelled = caught instanceof Error && caught.name === "AbortError";
+      setShareMessage(cancelled
+        ? "Photo sharing was cancelled. You can still send your request and attach the picture manually in WhatsApp."
+        : "The photo could not be shared automatically. Open WhatsApp below and attach the service picture manually.");
+      setShareFallbackUrl(imageUrl);
+    }
+  }
+
   const summaryRows = [
     ["Name", draft.customerName.trim()],
     ["Phone", draft.phone.trim()],
@@ -193,12 +274,13 @@ function BookingPage() {
         <div className="mx-auto max-w-2xl rounded-2xl bg-secondary p-7 text-center md:p-10">
           <CheckCircle2 className="mx-auto h-12 w-12 text-primary" aria-hidden="true" />
           <h2 className="mt-4 text-3xl">Request received</h2>
-          <p className="mt-3 text-muted-foreground">Your appointment request was saved as pending. The studio will review your preferred date and contact you to confirm availability and pricing. You do not need to send the request again on WhatsApp.</p>
+          <p className="mt-3 text-muted-foreground">Your appointment request was saved as pending. The studio will review your preferred date and contact you to confirm availability and pricing. You can also send your details and the selected service photo on WhatsApp below.</p>
           <div className="mt-7 flex flex-wrap justify-center gap-3">
-            <a href={whatsappUrl(submitted)} target="_blank" rel="noopener noreferrer" className="btn-outline-rose"><WhatsAppIcon /> Also message us on WhatsApp</a>
+            <button type="button" onClick={() => void sendOnWhatsApp(submitted)} className="btn-outline-rose"><WhatsAppIcon /> Send request + photo on WhatsApp</button>
             <Link to="/" className="btn-outline-rose">Back to home</Link>
           </div>
-          <p className="mt-5 text-sm text-muted-foreground">Want to send your own hairstyle picture? Attach it in the WhatsApp chat after it opens.</p>
+          {shareMessage && <div role="status" className="mt-5 rounded-lg border border-border bg-card p-4 text-sm"><p>{shareMessage}</p>{shareFallbackUrl && <><a href={whatsappUrl(submitted)} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex items-center gap-2 font-semibold text-primary underline"><WhatsAppIcon className="h-4 w-4" /> Open WhatsApp</a><a href={shareFallbackUrl} target="_blank" rel="noopener noreferrer" className="mt-2 block break-all text-primary underline">Open service picture to save and attach</a></>}</div>}
+          <p className="mt-5 text-sm text-muted-foreground">You can also add your own reference picture in the WhatsApp chat.</p>
         </div>
       ) : (
         <form onSubmit={submit} noValidate className="grid gap-6 rounded-2xl bg-secondary p-5 md:p-9">
@@ -229,7 +311,19 @@ function BookingPage() {
                 {styles.map((item, index) => <option key={`${item.name}-${index}`} value={item.name}>{item.name}</option>)}
               </select>
             </label>
-            <p className="text-xs text-muted-foreground md:col-span-2">To share your own reference picture, attach it in WhatsApp after submitting. This form does not upload private customer photos.</p>
+            <div className="flex items-center gap-3 md:col-span-2">
+              {referencePhotoItem && <img src={displayedReferenceImage} alt={`${referencePhotoItem.name} service reference`} className="h-16 w-16 rounded-md object-cover" />}
+              <p className="flex items-start gap-2 text-xs text-muted-foreground">
+                <Image className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+                {referencePhotoLoading
+                  ? "Preparing the service photo for WhatsApp…"
+                  : referencePhotoItem
+                    ? referencePhotoError
+                      ? "The service photo link will be included; this browser may ask you to attach the picture manually."
+                      : "The selected service photo will be attached when you send your request through WhatsApp."
+                    : "Choose a service or hairstyle to include its photo with your WhatsApp request."}
+              </p>
+            </div>
           </div>
 
           <div className="border-t border-border/70 pt-6">
@@ -267,7 +361,8 @@ function BookingPage() {
           </section>
 
           <p className="flex items-start gap-2 text-xs text-muted-foreground"><ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-primary" />Your contact details and request are visible only to studio admins. A request remains pending until the studio confirms it.</p>
-          {error && <div role="alert" className="rounded-lg border border-destructive/30 bg-card p-4 text-sm text-destructive"><p>{error}</p>{errorDetail && <details className="mt-2 text-xs"><summary className="cursor-pointer font-medium">Technical details</summary><p className="mt-1 break-words">{errorDetail}</p></details>}<a href={whatsappUrl(draft)} target="_blank" rel="noopener noreferrer" className="mt-2 flex items-center gap-2 font-semibold underline"><WhatsAppIcon className="h-4 w-4" /> Continue on WhatsApp instead</a></div>}
+          {error && <div role="alert" className="rounded-lg border border-destructive/30 bg-card p-4 text-sm text-destructive"><p>{error}</p>{errorDetail && <details className="mt-2 text-xs"><summary className="cursor-pointer font-medium">Technical details</summary><p className="mt-1 break-words">{errorDetail}</p></details>}<button type="button" onClick={() => void sendOnWhatsApp(draft)} className="mt-2 flex items-center gap-2 font-semibold underline"><WhatsAppIcon className="h-4 w-4" /> Continue on WhatsApp instead</button></div>}
+          {shareMessage && <div role="status" className="rounded-lg border border-border bg-card p-4 text-sm"><p>{shareMessage}</p>{shareFallbackUrl && <><a href={whatsappUrl(submitted ?? draft)} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex items-center gap-2 font-semibold text-primary underline"><WhatsAppIcon className="h-4 w-4" /> Open WhatsApp</a><a href={shareFallbackUrl} target="_blank" rel="noopener noreferrer" className="mt-2 block break-all text-primary underline">Open service picture to save and attach</a></>}</div>}
           <button type="submit" disabled={busy} className="btn-rose min-h-12 w-full text-base disabled:cursor-wait disabled:opacity-60">
             {busy ? "Submitting request…" : "Submit Appointment Request"}
           </button>
