@@ -5,7 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { photosQuery } from "@/lib/photos";
 import { BOOKING_CONFIG, getLatestBookingDate, getNairobiToday, getTimeOptions, isValidPreferredDate } from "@/lib/booking-config";
-import { gallery, hairServices, kidsStyles, nailServices, publicReferenceImageUrl, waLink, type Item } from "@/lib/site";
+import { gallery, hairServices, kidsStyles, nailServices, openWhatsAppUrl, publicReferenceImageUrl, waLink, type Item } from "@/lib/site";
 import { seo } from "@/lib/seo";
 import { WhatsAppIcon } from "@/components/site/Layout";
 import { useSiteContentItems } from "@/lib/site-content";
@@ -203,14 +203,14 @@ function BookingPage() {
     setShareFallbackUrl(undefined);
 
     const openWhatsAppFallback = () => {
-      window.open(url, "_blank", "noopener,noreferrer");
+      openWhatsAppUrl(url);
       setShareMessage(imageUrl
         ? "WhatsApp opened with your request. This browser cannot attach the service photo automatically; open the picture, save it, and attach it in the chat."
         : "WhatsApp opened with your appointment request.");
       setShareFallbackUrl(imageUrl);
     };
 
-    if (!imageUrl || !referencePhotoFile) {
+    if (!referencePhotoFile) {
       openWhatsAppFallback();
       return;
     }
@@ -347,7 +347,7 @@ function BookingPage() {
           </button>
           <div className="flex flex-wrap items-center justify-center gap-2 text-center text-sm text-muted-foreground">
             <span>Prefer to message the studio?</span>
-            <a href={whatsappUrl(draft)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 font-medium text-primary hover:underline"><MessageCircle className="h-4 w-4" /> Book via WhatsApp</a>
+            <a href={whatsappUrl(draft)} onClick={(event) => { event.preventDefault(); void sendOnWhatsApp(draft); }} className="inline-flex items-center gap-1 font-medium text-primary hover:underline"><MessageCircle className="h-4 w-4" /> Book via WhatsApp</a>
           </div>
           <p className="text-center text-xs text-muted-foreground">Your request is not a confirmed appointment. WhatsApp opens a prepared message; you need to tap Send there.</p>
         </form>
