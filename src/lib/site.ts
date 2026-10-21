@@ -82,21 +82,52 @@ export function publicReferenceImageUrl(image: string): string | undefined {
   }
 }
 
-/** Open a direct WhatsApp chat with Alma Bella and include the selected style details. */
+/** Share the selected style photo with its inquiry details, falling back to a prepared WhatsApp chat. */
 export async function shareWhatsAppInquiry(item: Pick<Item, "name" | "image" | "category">, details: Omit<WhatsAppDetails, "referenceImageUrl"> = {}) {
   const referenceImageUrl = publicReferenceImageUrl(item.image);
-  const fallbackNote = referenceImageUrl ? undefined : "I can attach the reference picture directly in this WhatsApp chat.";
-  const note = [details.note, fallbackNote].filter(Boolean).join("\n") || undefined;
   const opts: WhatsAppDetails = {
     ...details,
     service: details.service ?? item.name,
     hairstyle: details.hairstyle ?? (item.category === "Nails" ? undefined : item.name),
-    referenceImageUrl,
-    note,
+  };
+  const whatsappUrl = waLink(opts);
+
+  if (!referenceImageUrl || typeof navigator.share !== "function" || typeof navigator.canShare !== "function") {
+    window.open(whatsappUrl, "_blank", "noopener,noreferrer");
+    return { mode: "fallback" as const, referenceImageUrl };
+  }
+
+  // Reserve a tab in the click handler so a later WhatsApp fallback is not blocked
+  // after the reference photo has been fetched.
+  const whatsappTab = window.open("about:blank", "_blank");
+  const openWhatsAppFallback = () => {
+    if (whatsappTab && !whatsappTab.closed) whatsappTab.location.href = whatsappUrl;
+    else window.location.assign(whatsappUrl);
+    return { mode: "fallback" as const, referenceImageUrl };
   };
 
-  window.open(waLink(opts), "_blank", "noopener,noreferrer");
-  return { mode: "fallback" as const, referenceImageUrl };
+  try {
+    const response = await fetch(referenceImageUrl);
+    if (!response.ok) throw new Error("Reference photo could not be loaded");
+    const blob = await response.blob();
+    if (!blob.type.startsWith("image/") || blob.size > 10 * 1024 * 1024) throw new Error("Reference photo cannot be shared");
+    const extension = blob.type === "image/jpeg" ? "jpg" : blob.type.split("/")[1]?.replace(/[^a-z0-9]/gi, "") || "jpg";
+    const filename = item.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "alma-bella-style";
+    const file = new File([blob], `${filename}.${extension}`, { type: blob.type });
+    const shareData: ShareData = { files: [file], title: `Alma Bella ${item.name} inquiry`, text: new URL(whatsappUrl).searchParams.get("text") ?? "" };
+    if (navigator.canShare({ files: [file] })) {
+      await navigator.share(shareData);
+      whatsappTab?.close();
+      return { mode: "shared" as const };
+    }
+  } catch (caught) {
+    if (caught instanceof Error && caught.name === "AbortError") {
+      whatsappTab?.close();
+      return { mode: "cancelled" as const };
+    }
+  }
+
+  return openWhatsAppFallback();
 }
 
 // Prices are intentionally omitted until verified by the studio.

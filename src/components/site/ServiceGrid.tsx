@@ -1,12 +1,19 @@
 import { useState } from "react";
 import { ArrowRight, CalendarHeart, X } from "lucide-react";
 import { Link } from "@tanstack/react-router";
-import { publicReferenceImageUrl, shareWhatsAppInquiry, waLink, type Item } from "@/lib/site";
+import { shareWhatsAppInquiry, waLink, type Item } from "@/lib/site";
 import { useSiteContentItems, type SiteContentGroup } from "@/lib/site-content";
 import { WhatsAppIcon } from "./Layout";
 import { ManagedImage } from "@/components/site/ManagedImage";
 
 export function ServiceCard({ item, cta = "Enquire on WhatsApp" }: { item: Item; cta?: string | undefined }) {
+  const [inquiryNotice, setInquiryNotice] = useState<{ mode: "shared" | "fallback" | "cancelled"; imageUrl?: string | undefined } | null>(null);
+
+  async function enquire() {
+    const result = await shareWhatsAppInquiry(item, { service: item.name });
+    setInquiryNotice({ mode: result.mode, imageUrl: result.mode === "fallback" ? result.referenceImageUrl : undefined });
+  }
+
   return (
     <article className="group flex flex-col overflow-hidden rounded-xl bg-card shadow-sm ring-1 ring-border/60">
       <div className="aspect-[4/5] overflow-hidden">
@@ -20,9 +27,17 @@ export function ServiceCard({ item, cta = "Enquire on WhatsApp" }: { item: Item;
         <Link to="/booking" search={{ service: item.name }} className="btn-rose mt-4 !py-2 text-sm">
           <CalendarHeart className="h-4 w-4" /> Book This Service
         </Link>
-        <a href={waLink({ service: item.name, hairstyle: item.category === "Nails" ? undefined : item.name, referenceImageUrl: publicReferenceImageUrl(item.image) })} onClick={(event) => { event.preventDefault(); shareWhatsAppInquiry(item, { service: item.name }); }} className="btn-outline-rose mt-2 !py-2 text-sm">
+        <a href={waLink({ service: item.name, hairstyle: item.category === "Nails" ? undefined : item.name })} onClick={(event) => { event.preventDefault(); void enquire(); }} className="btn-outline-rose mt-2 !py-2 text-sm">
           <WhatsAppIcon className="h-4 w-4" /> {cta}
         </a>
+        {inquiryNotice && <p role="status" className="mt-2 text-xs text-muted-foreground">
+          {inquiryNotice.mode === "shared"
+            ? "Choose WhatsApp in the share sheet and tap Send to send the photo with your inquiry."
+            : inquiryNotice.mode === "cancelled"
+              ? "Photo sharing was cancelled; no inquiry was sent."
+              : "WhatsApp opened with your inquiry. Open the photo below and attach it in the chat."}
+          {inquiryNotice.mode === "fallback" && inquiryNotice.imageUrl && <a href={inquiryNotice.imageUrl} target="_blank" rel="noopener noreferrer" className="ml-1 font-medium text-primary underline">Open photo</a>}
+        </p>}
       </div>
     </article>
   );

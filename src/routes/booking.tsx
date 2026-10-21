@@ -172,7 +172,15 @@ function BookingPage() {
     };
 
     try {
-      const { error: saveError } = await supabase.from("appointment_requests").insert(request);
+      let { error: saveError } = await supabase.from("appointment_requests").insert(request);
+      const isLegacyReferenceConstraint = saveError?.code === "23514"
+        && `${saveError.message} ${saveError.details ?? ""}`.includes("appointment_requests_reference_image_url_check");
+      if (isLegacyReferenceConstraint && request.reference_image_url) {
+        // Keep the appointment even when Supabase still has the older Pexels-only URL constraint.
+        // The customer can still share the selected photo as a file through WhatsApp.
+        const retry = await supabase.from("appointment_requests").insert({ ...request, reference_image_url: null });
+        saveError = retry.error;
+      }
       if (saveError) {
         setError("We couldn't save your request. Please use WhatsApp below to send your details directly to the studio.");
         setErrorDetail(`${saveError.code ? `${saveError.code}: ` : ""}${saveError.message}`);

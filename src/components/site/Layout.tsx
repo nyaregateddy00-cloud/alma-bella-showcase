@@ -1,4 +1,4 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useRouterState } from "@tanstack/react-router";
 import { useEffect, useState, type ReactNode } from "react";
 import { Menu, X, MapPin, Phone, CalendarHeart, Heart, Scissors, Star } from "lucide-react";
 import { BUSINESS, waLink } from "@/lib/site";
@@ -127,9 +127,10 @@ function Footer() {
 }
 
 function FloatingWhatsApp() {
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
   return (
     <a href={waLink()} target="_blank" rel="noopener noreferrer" aria-label="Chat with Alma Bella on WhatsApp"
-      className="fixed right-4 z-50 flex h-14 w-14 items-center justify-center rounded-full bg-whatsapp text-whatsapp-foreground shadow-lg transition-transform hover:scale-105"
+      className={`fixed right-4 z-50 flex h-14 w-14 items-center justify-center rounded-full bg-whatsapp text-whatsapp-foreground shadow-lg transition-transform hover:scale-105 ${pathname === "/booking" ? "hidden md:flex" : ""}`}
       style={{ bottom: "max(1rem, env(safe-area-inset-bottom))" }}>
       <WhatsAppIcon className="h-7 w-7" />
     </a>

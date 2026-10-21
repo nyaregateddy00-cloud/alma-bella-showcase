@@ -26,11 +26,11 @@ function Gallery() {
   const cats = ["All", ...Array.from(new Set(all.map((g) => g.category)))];
   const [cat, setCat] = useState("All");
   const [open, setOpen] = useState<Item | null>(null);
-  const [notice, setNotice] = useState<{ name: string; url?: string | undefined } | null>(null);
+  const [notice, setNotice] = useState<{ name: string; mode: "shared" | "fallback" | "cancelled"; url?: string | undefined } | null>(null);
 
   async function enquire(item: Item) {
     const result = await shareWhatsAppInquiry(item, { service: item.name, hairstyle: item.name });
-    setNotice(result.mode === "fallback" ? { name: item.name, url: result.referenceImageUrl } : null);
+    setNotice({ name: item.name, mode: result.mode, url: result.mode === "fallback" ? result.referenceImageUrl : undefined });
   }
   const shown = cat === "All" ? all : all.filter((g) => g.category === cat);
 
@@ -63,9 +63,11 @@ function Gallery() {
         </div>
         {notice && (
           <div role="status" className="mb-6 rounded-xl border border-border bg-secondary p-4 text-sm">
-            <p className="font-medium">WhatsApp opened with your {notice.name} enquiry.</p>
-            <p className="mt-1 text-muted-foreground">Your message includes the style details. {notice.url ? "The picture link is included too — " : ""}to send the photo itself, save it and attach it manually in the WhatsApp chat.</p>
-            {notice.url && <a href={notice.url} target="_blank" rel="noopener noreferrer" className="mt-2 inline-block break-all font-medium text-primary underline">Open picture</a>}
+            <p className="font-medium">{notice.mode === "shared" ? `Share ${notice.name} with Alma Bella.` : notice.mode === "cancelled" ? "Photo sharing was cancelled; no inquiry was sent." : `WhatsApp opened with your ${notice.name} inquiry.`}</p>
+            {notice.mode === "shared"
+              ? <p className="mt-1 text-muted-foreground">Choose WhatsApp in the share sheet and tap Send to send the photo with your inquiry.</p>
+              : notice.mode === "fallback" && <p className="mt-1 text-muted-foreground">The WhatsApp message has your style details. Save the photo below and attach it in the chat.</p>}
+            {notice.mode === "fallback" && notice.url && <a href={notice.url} target="_blank" rel="noopener noreferrer" className="mt-2 inline-block break-all font-medium text-primary underline">Open picture</a>}
             <button type="button" onClick={() => setNotice(null)} className="ml-4 text-muted-foreground underline">Dismiss</button>
           </div>
         )}
