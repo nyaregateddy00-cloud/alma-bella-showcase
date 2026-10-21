@@ -36,6 +36,13 @@
       "when": 1791970557833,
       "tag": "0004_relax_reference_image_url",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1792590993107,
+      "tag": "0005_site_media_content_analytics",
+      "breakpoints": true
     }
   ]
 }

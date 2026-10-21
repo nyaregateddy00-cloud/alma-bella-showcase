@@ -92,6 +92,75 @@ export type Database = {
         }
         Relationships: []
       }
+      site_analytics: {
+        Row: {
+          created_at: string
+          event_type: string
+          id: string
+          page_path: string
+          visitor_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          event_type: string
+          id?: string
+          page_path: string
+          visitor_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          event_type?: string
+          id?: string
+          page_path?: string
+          visitor_id?: string | null
+        }
+        Relationships: []
+      }
+      site_content_overrides: {
+        Row: {
+          category: string
+          description: string
+          display_name: string
+          item_key: string
+          updated_at: string
+        }
+        Insert: {
+          category: string
+          description: string
+          display_name: string
+          item_key: string
+          updated_at?: string
+        }
+        Update: {
+          category?: string
+          description?: string
+          display_name?: string
+          item_key?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      site_media_overrides: {
+        Row: {
+          media_key: string
+          storage_path: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          media_key: string
+          storage_path: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          media_key?: string
+          storage_path?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           id: string
@@ -115,6 +184,14 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      get_site_analytics_summary: {
+        Args: { p_since: string }
+        Returns: {
+          page_views: number
+          unique_visitors: number
+          whatsapp_clicks: number
+        }[]
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
