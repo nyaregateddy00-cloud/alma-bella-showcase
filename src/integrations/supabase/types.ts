@@ -92,72 +92,72 @@ export type Database = {
         }
         Relationships: []
       }
-      site_media_overrides: {
+      site_analytics: {
         Row: {
-          media_key: string
-          title: string
-          storage_path: string
-          updated_at: string
+          created_at: string
+          event_type: string
+          id: string
+          page_path: string
+          visitor_id: string | null
         }
         Insert: {
-          media_key: string
-          title: string
-          storage_path: string
-          updated_at?: string
+          created_at?: string
+          event_type: string
+          id?: string
+          page_path: string
+          visitor_id?: string | null
         }
         Update: {
-          media_key?: string
-          title?: string
-          storage_path?: string
-          updated_at?: string
+          created_at?: string
+          event_type?: string
+          id?: string
+          page_path?: string
+          visitor_id?: string | null
         }
         Relationships: []
       }
       site_content_overrides: {
         Row: {
-          item_key: string
-          display_name: string
           category: string
           description: string
+          display_name: string
+          item_key: string
           updated_at: string
         }
         Insert: {
-          item_key: string
-          display_name: string
           category: string
           description: string
+          display_name: string
+          item_key: string
           updated_at?: string
         }
         Update: {
-          item_key?: string
-          display_name?: string
           category?: string
           description?: string
+          display_name?: string
+          item_key?: string
           updated_at?: string
         }
         Relationships: []
       }
-      site_analytics: {
+      site_media_overrides: {
         Row: {
-          id: string
-          event_type: string
-          page_path: string
-          visitor_id: string | null
-          created_at: string
+          media_key: string
+          storage_path: string
+          title: string
+          updated_at: string
         }
         Insert: {
-          id?: string
-          event_type: string
-          page_path: string
-          visitor_id?: string | null
-          created_at?: string
+          media_key: string
+          storage_path: string
+          title: string
+          updated_at?: string
         }
         Update: {
-          id?: string
-          event_type?: string
-          page_path?: string
-          visitor_id?: string | null
-          created_at?: string
+          media_key?: string
+          storage_path?: string
+          title?: string
+          updated_at?: string
         }
         Relationships: []
       }

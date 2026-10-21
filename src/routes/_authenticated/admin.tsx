@@ -19,7 +19,7 @@ export const Route = createFileRoute("/_authenticated/admin")({
 
 const field = "mt-1.5 w-full rounded-lg border border-input bg-card px-3 py-2.5 focus:border-primary";
 type AnalyticsPeriod = 7 | 30 | 90;
-type AnalyticsEvent = { event_type: "page_view" | "whatsapp_click"; page_path: string; visitor_id: string | null; created_at: string };
+type AnalyticsEvent = { event_type: string; page_path: string; visitor_id: string | null; created_at: string };
 
 function Admin() {
   const { user } = Route.useRouteContext();
