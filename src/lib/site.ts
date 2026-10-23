@@ -83,7 +83,46 @@ export function publicReferenceImageUrl(image: string): string | undefined {
 }
 
 /** Share the selected style photo with its inquiry details, falling back to a prepared WhatsApp chat. */
+/** Open a direct WhatsApp chat with Alma Bella and include the selected style details. */
+export function openWhatsAppUrl(url: string) {
+  const tab = window.open(url, "_blank", "noopener,noreferrer");
+  if (!tab) window.location.href = url;
+}
+
+/** Fetch an image as a shareable file; returns undefined when it can't be loaded. */
+export async function imageFile(image: string, name: string): Promise<File | undefined> {
+  try {
+    const res = await fetch(image);
+    if (!res.ok) return undefined;
+    const blob = await res.blob();
+    if (!blob.type.startsWith("image/")) return undefined;
+    const ext = blob.type.split("/")[1]?.replace("jpeg", "jpg") || "jpg";
+    return new File([blob], `${name.toLowerCase().replace(/[^a-z0-9]+/g, "-") || "style"}.${ext}`, { type: blob.type });
+  } catch {
+    return undefined;
+  }
+}
+
+/** Mobile: share the photo + text via the native share sheet (choose WhatsApp). Otherwise open WhatsApp with text. */
 export async function shareWhatsAppInquiry(item: Pick<Item, "name" | "image" | "category">, details: Omit<WhatsAppDetails, "referenceImageUrl"> = {}) {
+  const canShareFiles = typeof navigator.share === "function" && typeof navigator.canShare === "function"
+    && /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+  if (canShareFiles) {
+    const file = await imageFile(item.image, item.name);
+    const text = whatsappMessage({ ...details, service: details.service ?? item.name, hairstyle: details.hairstyle ?? (item.category === "Nails" ? undefined : item.name) });
+    if (file && navigator.canShare({ files: [file] })) {
+      try {
+        await navigator.share({ files: [file], text, title: "Alma Bella enquiry" });
+        return { mode: "shared" as const, referenceImageUrl: undefined };
+      } catch (error) {
+        if (error instanceof Error && error.name === "AbortError") return { mode: "cancelled" as const, referenceImageUrl: undefined };
+      }
+    }
+  }
+  return openInquiryFallback(item, details);
+}
+
+function openInquiryFallback(item: Pick<Item, "name" | "image" | "category">, details: Omit<WhatsAppDetails, "referenceImageUrl">) {
   const referenceImageUrl = publicReferenceImageUrl(item.image);
   const opts: WhatsAppDetails = {
     ...details,
