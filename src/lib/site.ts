@@ -95,7 +95,7 @@ export async function imageFile(image: string, name: string): Promise<File | und
     const res = await fetch(image);
     if (!res.ok) return undefined;
     const blob = await res.blob();
-    if (!blob.type.startsWith("image/")) return undefined;
+    if (!blob.type.startsWith("image/") || blob.size > 10 * 1024 * 1024) return undefined;
     const ext = blob.type.split("/")[1]?.replace("jpeg", "jpg") || "jpg";
     return new File([blob], `${name.toLowerCase().replace(/[^a-z0-9]+/g, "-") || "style"}.${ext}`, { type: blob.type });
   } catch {
@@ -105,8 +105,8 @@ export async function imageFile(image: string, name: string): Promise<File | und
 
 /** Mobile: share the photo + text via the native share sheet (choose WhatsApp). Otherwise open WhatsApp with text. */
 export async function shareWhatsAppInquiry(item: Pick<Item, "name" | "image" | "category">, details: Omit<WhatsAppDetails, "referenceImageUrl"> = {}) {
-  const canShareFiles = typeof navigator.share === "function" && typeof navigator.canShare === "function"
-    && /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+  const canShareFiles = typeof navigator.share === "function" && typeof navigator.canShare === "function";
+  const referenceImageUrl = publicReferenceImageUrl(item.image);
   if (canShareFiles) {
     const file = await imageFile(item.image, item.name);
     const text = whatsappMessage({ ...details, service: details.service ?? item.name, hairstyle: details.hairstyle ?? (item.category === "Nails" ? undefined : item.name) });
@@ -119,54 +119,19 @@ export async function shareWhatsAppInquiry(item: Pick<Item, "name" | "image" | "
       }
     }
   }
-  return openInquiryFallback(item, details);
+  return openInquiryFallback(item, details, referenceImageUrl);
 }
 
-function openInquiryFallback(item: Pick<Item, "name" | "image" | "category">, details: Omit<WhatsAppDetails, "referenceImageUrl">) {
-  const referenceImageUrl = publicReferenceImageUrl(item.image);
+function openInquiryFallback(item: Pick<Item, "name" | "image" | "category">, details: Omit<WhatsAppDetails, "referenceImageUrl">, referenceImageUrl?: string) {
   const opts: WhatsAppDetails = {
     ...details,
     service: details.service ?? item.name,
     hairstyle: details.hairstyle ?? (item.category === "Nails" ? undefined : item.name),
+    referenceImageUrl,
   };
   const whatsappUrl = waLink(opts);
-
-  if (!referenceImageUrl || typeof navigator.share !== "function" || typeof navigator.canShare !== "function") {
-    window.open(whatsappUrl, "_blank", "noopener,noreferrer");
-    return { mode: "fallback" as const, referenceImageUrl };
-  }
-
-  // Reserve a tab in the click handler so a later WhatsApp fallback is not blocked
-  // after the reference photo has been fetched.
-  const whatsappTab = window.open("about:blank", "_blank");
-  const openWhatsAppFallback = () => {
-    if (whatsappTab && !whatsappTab.closed) whatsappTab.location.href = whatsappUrl;
-    else window.location.assign(whatsappUrl);
-    return { mode: "fallback" as const, referenceImageUrl };
-  };
-
-  try {
-    const response = await fetch(referenceImageUrl);
-    if (!response.ok) throw new Error("Reference photo could not be loaded");
-    const blob = await response.blob();
-    if (!blob.type.startsWith("image/") || blob.size > 10 * 1024 * 1024) throw new Error("Reference photo cannot be shared");
-    const extension = blob.type === "image/jpeg" ? "jpg" : blob.type.split("/")[1]?.replace(/[^a-z0-9]/gi, "") || "jpg";
-    const filename = item.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "alma-bella-style";
-    const file = new File([blob], `${filename}.${extension}`, { type: blob.type });
-    const shareData: ShareData = { files: [file], title: `Alma Bella ${item.name} inquiry`, text: new URL(whatsappUrl).searchParams.get("text") ?? "" };
-    if (navigator.canShare({ files: [file] })) {
-      await navigator.share(shareData);
-      whatsappTab?.close();
-      return { mode: "shared" as const };
-    }
-  } catch (caught) {
-    if (caught instanceof Error && caught.name === "AbortError") {
-      whatsappTab?.close();
-      return { mode: "cancelled" as const };
-    }
-  }
-
-  return openWhatsAppFallback();
+  openWhatsAppUrl(whatsappUrl);
+  return { mode: "fallback" as const, referenceImageUrl };
 }
 
 // Prices are intentionally omitted until verified by the studio.

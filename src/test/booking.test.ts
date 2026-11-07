@@ -1,6 +1,10 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { getLatestBookingDate, getTimeOptions, isValidPreferredDate } from "@/lib/booking-config";
-import { publicReferenceImageUrl, waLink } from "@/lib/site";
+import { publicReferenceImageUrl, shareWhatsAppInquiry, waLink } from "@/lib/site";
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
 
 describe("booking preferences", () => {
   it("rejects past and malformed dates while allowing today and future preferences", () => {
@@ -58,5 +62,20 @@ describe("WhatsApp hairstyle references", () => {
     expect(message).toContain("Alternative date: 2026-10-21");
     expect(message).toContain("Additional notes: Please advise on pricing");
     expect(message).not.toContain("Alternative time:");
+  });
+
+  it("includes the selected photo URL in WhatsApp when file sharing is unavailable", async () => {
+    vi.spyOn(window, "open").mockReturnValue(window);
+
+    const result = await shareWhatsAppInquiry({
+      name: "Cornrows",
+      category: "Braids",
+      image: "https://images.pexels.com/photos/123/photo.jpeg",
+    });
+
+    expect(result.mode).toBe("fallback");
+    expect(result.referenceImageUrl).toBe("https://images.pexels.com/photos/123/photo.jpeg");
+    const openedUrl = new URL(vi.mocked(window.open).mock.calls[0]?.[0] ?? "");
+    expect(openedUrl.searchParams.get("text")).toContain("Reference picture: https://images.pexels.com/photos/123/photo.jpeg");
   });
 });
