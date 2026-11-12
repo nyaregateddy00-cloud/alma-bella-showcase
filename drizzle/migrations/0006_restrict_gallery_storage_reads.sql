@@ -1,0 +1,1 @@
+DROP POLICY "Anyone can read gallery files" ON storage.objects;
