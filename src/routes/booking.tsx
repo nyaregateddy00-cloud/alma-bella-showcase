@@ -3,6 +3,8 @@ import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { CalendarHeart, CheckCircle2, Clock3, MessageCircle, ShieldCheck } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { Button } from "@/components/ui/button";
+import { createBookingStatusToken, hashBookingStatusToken } from "@/lib/booking-status";
 import { photosQuery } from "@/lib/photos";
 import { BOOKING_CONFIG, getLatestBookingDate, getNairobiToday, getTimeOptions, isValidPreferredDate } from "@/lib/booking-config";
 import { gallery, hairServices, kidsStyles, nailServices, openWhatsAppUrl, publicReferenceImageUrl, waLink, type Item } from "@/lib/site";
@@ -39,7 +41,7 @@ type Draft = {
   notes: string;
 };
 
-type SubmittedRequest = Draft & { referenceImageUrl?: string | undefined };
+type SubmittedRequest = Draft & { referenceImageUrl?: string | undefined; statusToken: string };
 
 const blankDraft: Draft = {
   customerName: "",
@@ -149,6 +151,7 @@ function BookingPage() {
     setBusy(true);
     setError("");
     setErrorDetail("");
+    const statusToken = createBookingStatusToken();
     const request = {
       customer_name: draft.customerName.trim(),
       phone: draft.phone.trim(),
@@ -156,6 +159,7 @@ function BookingPage() {
       service: draft.service,
       hairstyle: draft.hairstyle || null,
       reference_image_url: referenceImageUrl ?? null,
+      status_token_hash: await hashBookingStatusToken(statusToken),
       preferred_date: draft.preferredDate,
       preferred_time: draft.preferredTime || null,
       alternative_date: draft.alternativeDate || null,
@@ -178,7 +182,7 @@ function BookingPage() {
         setErrorDetail(`${saveError.code ? `${saveError.code}: ` : ""}${saveError.message}`);
         return;
       }
-      const savedDraft = { ...draft, customerName: request.customer_name, phone: request.phone, email: request.email ?? "", referenceImageUrl };
+      const savedDraft = { ...draft, customerName: request.customer_name, phone: request.phone, email: request.email ?? "", referenceImageUrl, statusToken };
       setSubmitted(savedDraft);
       window.scrollTo({ top: 0, behavior: "smooth" });
     } catch (caught) {
@@ -265,6 +269,7 @@ function BookingPage() {
         <p className="eyebrow">Appointment request</p>
         <h1 className="mt-3 text-4xl font-semibold text-primary md:text-5xl">Let's plan your next look.</h1>
         <p className="mt-4 text-muted-foreground">Share your details and preferred time. The studio will contact you to confirm availability and pricing; your request is not yet a confirmed appointment.</p>
+        <Link to="/booking-status" className="mt-4 inline-flex font-medium text-primary underline underline-offset-4">Already submitted a request? Check its status</Link>
       </header>
 
       {submitted ? (
@@ -272,8 +277,14 @@ function BookingPage() {
           <CheckCircle2 className="mx-auto h-12 w-12 text-primary" aria-hidden="true" />
           <h2 className="mt-4 text-3xl">Request received</h2>
           <p className="mt-3 text-muted-foreground">Your appointment request was saved as pending. The studio will review your preferred date and contact you to confirm availability and pricing. You can also send your details and the selected service photo on WhatsApp below.</p>
+          <div className="mt-5 border-y border-border py-4 text-left">
+            <p className="text-sm font-medium">Your private booking status code</p>
+            <p className="mt-1 break-all font-mono text-xs text-muted-foreground">{submitted.statusToken}</p>
+            <p className="mt-2 text-xs text-muted-foreground">Save this code to check your request later. It is not stored in your account or sent to the studio.</p>
+          </div>
           <div className="mt-7 flex flex-wrap justify-center gap-3">
             <button type="button" onClick={() => void sendOnWhatsApp(submitted)} className="btn-outline-rose"><WhatsAppIcon /> Send request + photo on WhatsApp</button>
+            <a href={`/booking-status#${submitted.statusToken}`} className="btn-rose">Check request status</a>
             <Link to="/" className="btn-outline-rose">Back to home</Link>
           </div>
           {shareMessage && <div role="status" className="mt-5 rounded-lg border border-border bg-card p-4 text-sm"><p>{shareMessage}</p>{shareFallbackUrl && <><a href={whatsappUrl(submitted)} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex items-center gap-2 font-semibold text-primary underline"><WhatsAppIcon className="h-4 w-4" /> Open WhatsApp</a><a href={shareFallbackUrl} target="_blank" rel="noopener noreferrer" className="mt-2 block break-all text-primary underline">Open service picture to save and attach</a></>}</div>}

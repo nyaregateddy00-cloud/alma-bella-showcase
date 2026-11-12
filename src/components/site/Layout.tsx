@@ -100,6 +100,7 @@ function Footer() {
           <h3 className="mb-3 text-lg">Explore</h3>
           <ul className="space-y-2 text-sm">
             {nav.map((n) => <li key={n.to}><Link to={n.to} className="hover:text-primary">{n.label}</Link></li>)}
+          <li><Link to="/booking-status" className="hover:text-primary">Check booking status</Link></li>
           </ul>
         </div>
         <div>

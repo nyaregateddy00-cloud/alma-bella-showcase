@@ -50,6 +50,13 @@
       "when": 1794496516350,
       "tag": "0006_restrict_gallery_storage_reads",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1794497253249,
+      "tag": "0007_add_private_booking_status_lookup",
+      "breakpoints": true
     }
   ]
 }

@@ -30,6 +30,7 @@ export type Database = {
           reference_image_url: string | null
           service: string
           status: string
+          status_token_hash: string | null
         }
         Insert: {
           alternative_date?: string | null
@@ -46,6 +47,7 @@ export type Database = {
           reference_image_url?: string | null
           service: string
           status?: string
+          status_token_hash?: string | null
         }
         Update: {
           alternative_date?: string | null
@@ -62,6 +64,7 @@ export type Database = {
           reference_image_url?: string | null
           service?: string
           status?: string
+          status_token_hash?: string | null
         }
         Relationships: []
       }

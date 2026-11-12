@@ -8,3 +8,5 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+Client booking-status lookups use high-entropy private references stored only as hashes; the public checker returns appointment status and preferences without exposing contact details.
